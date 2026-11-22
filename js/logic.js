@@ -3,7 +3,7 @@
 // Évaluation récursive sur un modèle de Kripke
 export function evaluateAST(ast, worldId, model) {
   const world = model.worlds.find(w => w.id === worldId);
-  if (!world) throw new Error(`Monde '${worldId}' introuvable`);
+  if (!world) throw new Error(`World '${worldId}' does not exist`);
 
   switch (ast.type) {
     case 'PROP':

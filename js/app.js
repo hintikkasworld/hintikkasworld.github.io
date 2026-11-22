@@ -1,55 +1,25 @@
+import { kripkemodel, load, setKripkeModel } from './kripkemodel.js';
 import { evaluateAST, checkFrameProperties } from './logic.js';
-import { parseFormula } from './parser.js';
+import { parseFormula } from './formula_parser.js';
 
-// État initial du modèle de Kripke
-let model = {
-  worlds: [
-    { id: 'w0', props: ['p'], x: 250, y: 100, status: null },
-    { id: 'w1', props: ['p', 'q'], x: 480, y: 80, status: null },
-    { id: 'w2', props: ['q'], x: 480, y: 180, status: null }
-  ],
-  relations: [
-    { from: 'w0', to: 'w1', agent: "a" },
-    { from: 'w0', to: 'w2', agent: "b" },
-    { from: 'w1', to: 'w1', agent: "c" }
-  ]
-};
 
-const chatLog = document.getElementById('chat-log');
-const cmdInput = document.getElementById('cmd-input');
-
-function log(msg, cls = '') {
-  const div = document.createElement('div');
-  div.className = cls;
-  div.textContent = msg;
-  chatLog.appendChild(div);
-  chatLog.scrollTop = chatLog.scrollHeight;
-}
-
+const chatElement = document.querySelector("chat-element");
 
 function logModel() {
   const element = document.createElement('kripke-graph');
-  element.model = model;
-  chatLog.appendChild(element);
-  chatLog.scrollTop = chatLog.scrollHeight;
-
+  element.model = kripkemodel;
+  chatElement.log(element);
 }
 
-document.querySelectorAll('.sym-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    cmdInput.value += btn.dataset.sym;
-    cmdInput.focus();
-  });
+chatElement.addEventListener('command', (e) => {
+  processCommand(e.detail.command);
 });
 
-function resetStatuses() {
-  model.worlds.forEach(w => w.status = null);
-}
 
 function processCommand(raw) {
   const text = raw.trim();
   if (!text) return;
-  log(`> ${text}`, 'log-user');
+  chatElement.log(`> ${text}`, 'log-user');
 
   const parts = text.split(/\s+/);
   const cmd = parts[0];
@@ -57,69 +27,71 @@ function processCommand(raw) {
   try {
     switch (cmd) {
       case '/help':
-        log("Commands:", "log-info");
-        log("  /show                   -> Show the current Kripke model");
-        log("  /eval <w> <formule>     -> Check a formula at a given world (e.g. /eval w0 [](p -> <>q))");
-        log("  /check <formule>        -> Check a formula in all worlds");
-        log("  /frame                  -> Show the frame properties of the currrent Kripke model (e.g. S4, S5...)");
+        chatElement.log("Commands:", "log-info");
+        chatElement.log("  /show                   -> Show the current Kripke model");
+        chatElement.log("  /check <formule>        -> Check a formula in the pointed world");
+        chatElement.log("  /announce <formule>        -> Publicly announce a formula");
+        chatElement.log("  /frame                  -> Show the frame properties of the currrent Kripke model (e.g. S4, S5...)");
         break;
 
       case '/show':
         logModel();
+        console.log(kripkemodel);
         break;
 
 
-
-      case '/eval': {
-        const wId = parts[1];
-        const formulaStr = parts.slice(2).join(' ');
-        if (!wId || !formulaStr) throw new Error("Usage: /eval <monde> <formule>");
-        const ast = parseFormula(formulaStr);
-        const res = evaluateAST(ast, wId, model);
-        resetStatuses();
-        const w = model.worlds.find(w => w.id === wId);
-        if (w) w.status = res;
+      case '/load':
+        load(parts[1]);
         logModel();
-        if (res)
-          log(`We have ${wId} ⊨ ${formulaStr}`, 'log-true');
-        else
-          log(`We have ${wId} ⊭ ${formulaStr}`, 'log-false');
         break;
-      }
+
 
       case '/check': {
+        const wId = kripkemodel.pointedWorld;
         const formulaStr = parts.slice(1).join(' ');
         if (!formulaStr) throw new Error("Usage: /check <formule>");
         const ast = parseFormula(formulaStr);
-        let allTrue = true;
-        model.worlds.forEach(w => {
-          w.status = evaluateAST(ast, w.id, model);
-          if (!w.status) allTrue = false;
+        const res = evaluateAST(ast, wId, kripkemodel);
+        if (res)
+          chatElement.log(`We have ${wId} ⊨ ${formulaStr}`, 'log-true');
+        else
+          chatElement.log(`We have ${wId} ⊭ ${formulaStr}`, 'log-false');
+        break;
+      }
+
+      case '/announce': {
+        const formulaStr = parts.slice(1).join(' ');
+        if (!formulaStr) throw new Error("Usage: /announce <formule>");
+        const ast = parseFormula(formulaStr);
+        const res = evaluateAST(ast, kripkemodel.pointedWorld, kripkemodel);
+        if (!res)
+          chatElement.log("Impossible to announce since formula does not hold at the current pointed world", 'log-err');
+        const worlds = kripkemodel.worlds.filter((w) => evaluateAST(ast, w.id, kripkemodel));
+        const worldIds = new Set(worlds.map((w) => w.id));
+
+        setKripkeModel({
+          pointedWorld: kripkemodel.pointedWorld,
+          worlds,
+          relations: kripkemodel.relations.filter((e) => worldIds.has(e.from) && worldIds.has(e.to))
         });
-        logModel();
-        log(`Formula "${formulaStr}" : ${allTrue ? 'VALID in all worlds' : 'NON VALID everywhere'}`, allTrue ? 'log-true' : 'log-false');
+
         break;
       }
 
       case '/frame': {
-        const p = checkFrameProperties(model);
-        log(`Property : Reflexive=${p.reflexive ? 'Yes' : 'No'} | Symetric=${p.symmetric ? 'Yes' : 'No'} | Transitive=${p.transitive ? 'Yes' : 'No'} | Euclidean=${p.euclidean ? 'Yes' : 'No'}`, 'log-info');
-        log(`Logical systems: ${p.systems}`, 'log-true');
+        const p = checkFrameProperties(kripkemodel);
+        chatElement.log(`Property : Reflexive=${p.reflexive ? 'Yes' : 'No'} | Symetric=${p.symmetric ? 'Yes' : 'No'} | Transitive=${p.transitive ? 'Yes' : 'No'} | Euclidean=${p.euclidean ? 'Yes' : 'No'}`, 'log-info');
+        chatElement.log(`Logical systems: ${p.systems}`, 'log-true');
         break;
       }
 
       default:
-        log("Unknown command. Type /help to see the list.", "log-err");
+        chatElement.log("Unknown command. Type /help to see the list.", "log-err");
     }
   } catch (err) {
-    log(`Error : ${err.message}`, "log-err");
+    chatElement.log(`Error : ${err.message}`, "log-err");
   }
 }
 
-document.getElementById('input-bar').addEventListener('submit', e => {
-  e.preventDefault();
-  processCommand(cmdInput.value);
-  cmdInput.value = '';
-});
 
-log("Welcome to Hintikka's World. Type /help to start!", "log-info");
+chatElement.log("<img height='200px' src='./img/hintikkas_world_logo.png'><br/> Welcome to Hintikka's World, a tool to explore moda logic. Type /help to start!", "log-info");

@@ -1,6 +1,7 @@
 const colors = { 'a': "red", "b": "#3b82f6", "c": "orange" };
+const WHITE = "white";
 
-class KripkeGraph extends HTMLElement {
+class KripkeModelElement extends HTMLElement {
     constructor() {
         super();
         this.attachShadow({ mode: 'open' });
@@ -96,7 +97,7 @@ class KripkeGraph extends HTMLElement {
         this.canvas.addEventListener('mouseleave', stopDrag);
     }
 
-    drawArrow(fromX, fromY, toX, toY, agent) {
+    drawArrow(fromX, fromY, toX, toY, color) {
         const headlen = 12;
         const angle = Math.atan2(toY - fromY, toX - fromX);
         const radius = 32;
@@ -109,7 +110,7 @@ class KripkeGraph extends HTMLElement {
         this.ctx.beginPath();
         this.ctx.moveTo(startX, startY);
         this.ctx.lineTo(endX, endY);
-        this.ctx.strokeStyle = colors[agent];
+        this.ctx.strokeStyle = color;
         this.ctx.lineWidth = 2;
         this.ctx.stroke();
 
@@ -117,21 +118,21 @@ class KripkeGraph extends HTMLElement {
         this.ctx.moveTo(endX, endY);
         this.ctx.lineTo(endX - headlen * Math.cos(angle - Math.PI / 6), endY - headlen * Math.sin(angle - Math.PI / 6));
         this.ctx.lineTo(endX - headlen * Math.cos(angle + Math.PI / 6), endY - headlen * Math.sin(angle + Math.PI / 6));
-        this.ctx.fillStyle = colors[agent];
+        this.ctx.fillStyle = color;
         this.ctx.closePath();
         this.ctx.fill();
     }
 
-    drawSelfLoop(x, y, agent) {
+    drawSelfLoop(x, y, color) {
         this.ctx.beginPath();
         this.ctx.arc(x, y - 36, 18, 0.2 * Math.PI, 0.8 * Math.PI, true);
-        this.ctx.strokeStyle = colors[agent];
+        this.ctx.strokeStyle = color;
         this.ctx.lineWidth = 2;
         this.ctx.stroke();
 
         this.ctx.beginPath();
         this.ctx.arc(x + 14, y - 26, 4, 0, Math.PI * 2);
-        this.ctx.fillStyle = colors[agent];
+        this.ctx.fillStyle = color;
         this.ctx.fill();
     }
 
@@ -139,12 +140,22 @@ class KripkeGraph extends HTMLElement {
         if (!this.ctx || !this._model) return;
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
+        this._model.worlds?.forEach((w) => {
+            if (w.x == undefined) {
+                w.x = Math.random() * this.canvas.width;
+                w.y = Math.random() * this.canvas.height;
+            }
+            if (w.id === this._model.pointedWorld) {
+                this.drawArrow(w.x - 64, w.y, w.x, w.y, WHITE);
+            }
+        });
+
         this._model.relations?.forEach((edge) => {
             const w1 = this._model.worlds.find((w) => w.id === edge.from);
             const w2 = this._model.worlds.find((w) => w.id === edge.to);
             if (!w1 || !w2) return;
-            if (w1.id === w2.id) this.drawSelfLoop(w1.x, w1.y, edge.agent);
-            else this.drawArrow(w1.x, w1.y, w2.x, w2.y, edge.agent);
+            if (w1.id === w2.id) this.drawSelfLoop(w1.x, w1.y, colors[edge.agent]);
+            else this.drawArrow(w1.x, w1.y, w2.x, w2.y, colors[edge.agent]);
         });
 
         this._model.worlds?.forEach((w) => {
@@ -170,4 +181,4 @@ class KripkeGraph extends HTMLElement {
 }
 
 // Enregistrement de la balise personnalisée
-customElements.define('kripke-graph', KripkeGraph);
+customElements.define('kripke-graph', KripkeModelElement);
