@@ -7,6 +7,10 @@ export function evaluateAST(ast, worldId, model) {
 
   switch (ast.type) {
     case 'PROP':
+      if (ast.name == "true")
+        return true;
+      if (ast.name == "false")
+        return false;
       return world.props.includes(ast.name);
     case 'NOT':
       return !evaluateAST(ast.expr, worldId, model);

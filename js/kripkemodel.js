@@ -1,5 +1,15 @@
 import { parseKripkeModel } from "./kripkemodel_parser.js";
 
+/**
+ * @typedef { {id: string, props: string[], x: ?number, y: ?number, status: ?string} } World
+ * @typedef { {from: string, to: string, agent: string} } Edge
+ * @typedef { {pointedWorld: string, worlds: World[], relations: Edge[]} } KripkeModel
+ */
+
+
+/**
+ * @type {KripkeModel}
+ */
 export let kripkemodel = {
   pointedWorld: "w0",
   worlds: [

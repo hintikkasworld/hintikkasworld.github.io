@@ -5,7 +5,9 @@ class KripkeModelElement extends HTMLElement {
     constructor() {
         super();
         this.attachShadow({ mode: 'open' });
-        this._model = { worlds: [], relations: [] };
+
+        /**  @type {import("./kripkemodel").KripkeModel} */
+        this._model = { pointedWorld: "w0", worlds: [], relations: [] };
         this.draggedWorld = null;
     }
 
@@ -165,7 +167,7 @@ class KripkeModelElement extends HTMLElement {
             this.ctx.fill();
 
             this.ctx.lineWidth = 3;
-            this.ctx.strokeStyle = w.status === true ? '#4ade80' : w.status === false ? '#f87171' : '#d6dde9';
+            this.ctx.strokeStyle = '#d6dde9';
             this.ctx.stroke();
 
             this.ctx.fillStyle = '#fff';

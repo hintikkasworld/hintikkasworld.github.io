@@ -139,7 +139,7 @@ class ChatElement extends HTMLElement {
 
     this.chatLog = this.shadowRoot.getElementById('chat-log');
     this.form = this.shadowRoot.getElementById('input-bar');
-    this.cmdInput = this.shadowRoot.getElementById('cmd-input');
+    this.cmdInput = /** @type HTMLInputElement */ (this.shadowRoot.getElementById('cmd-input'));
   }
 
   connectedCallback() {
@@ -173,7 +173,7 @@ class ChatElement extends HTMLElement {
 
   /**
    * Ajoute un message texte dans le journal.
-   * @param {string} msg
+   * @param {string | HTMLElement} msgOrElement
    * @param {string} [cls=''] Classe optionnelle (ex: 'error', 'success', 'user')
    */
   log(msgOrElement, cls = '') {
@@ -182,8 +182,10 @@ class ChatElement extends HTMLElement {
       element = document.createElement('div');
       element.className = cls ? `message ${cls}` : 'message';
       element.innerHTML = msgOrElement;
+      this.chatLog.appendChild(element);
     }
-    this.chatLog.appendChild(element);
+    else
+      this.chatLog.appendChild(msgOrElement);
     this.scrollToBottom();
   }
 

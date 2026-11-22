@@ -1,6 +1,8 @@
 import { kripkemodel, load, setKripkeModel } from './kripkemodel.js';
 import { evaluateAST, checkFrameProperties } from './logic.js';
 import { parseFormula } from './formula_parser.js';
+import { parseEventModel } from './eventmodel_parser.js';
+import { productUpdate } from './eventmodel.js';
 
 
 const chatElement = document.querySelector("chat-element");
@@ -24,13 +26,14 @@ function processCommand(raw) {
   const parts = text.split(/\s+/);
   const cmd = parts[0];
 
-  try {
+  //try {
     switch (cmd) {
       case '/help':
         chatElement.log("Commands:", "log-info");
         chatElement.log("  /show                   -> Show the current Kripke model");
-        chatElement.log("  /check <formule>        -> Check a formula in the pointed world");
-        chatElement.log("  /announce <formule>        -> Publicly announce a formula");
+        chatElement.log("  /check <formula>        -> Check a formula in the pointed world");
+        chatElement.log("  /announce <formula>        -> Publicly announce a formula");
+        chatElement.log("  /privatelyannounce <agent> <formula>        -> Privately announce a formula to an agent");
         chatElement.log("  /frame                  -> Show the frame properties of the currrent Kripke model (e.g. S4, S5...)");
         break;
 
@@ -78,6 +81,31 @@ function processCommand(raw) {
         break;
       }
 
+
+      case '/privatelyannounce': {
+        const agent = parts[1];
+        const formulaStr = parts.slice(2).join(' ');
+        if (!formulaStr) throw new Error("Usage: /announce <agent> <formule>");
+
+        const others = ["a", "b", "c"].filter(a => a != agent);
+        const eventModel = parseEventModel(`
+          e ? ${formulaStr}
+          f ? true
+          -> e
+          e -${agent}-> e
+          e -${others[0]}-> f
+          e -${others[1]}-> f
+          f -a-> f
+          f -b-> f
+          f -c-> f
+          `);
+
+        console.log(eventModel);
+        setKripkeModel(productUpdate(kripkemodel, eventModel));
+
+        break;
+      }
+
       case '/frame': {
         const p = checkFrameProperties(kripkemodel);
         chatElement.log(`Property : Reflexive=${p.reflexive ? 'Yes' : 'No'} | Symetric=${p.symmetric ? 'Yes' : 'No'} | Transitive=${p.transitive ? 'Yes' : 'No'} | Euclidean=${p.euclidean ? 'Yes' : 'No'}`, 'log-info');
@@ -88,9 +116,9 @@ function processCommand(raw) {
       default:
         chatElement.log("Unknown command. Type /help to see the list.", "log-err");
     }
-  } catch (err) {
+  /*} catch (err) {
     chatElement.log(`Error : ${err.message}`, "log-err");
-  }
+  }*/
 }
 
 
