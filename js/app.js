@@ -5,10 +5,10 @@ import { parseEventModel } from './eventmodel_parser.js';
 import { productUpdate } from './eventmodel.js';
 
 
-const chatElement = document.querySelector("chat-element");
+const chatElement = /** @type {ChatElement} */ (document.querySelector("chat-element"));
 
 function logModel() {
-  const element = document.createElement('kripke-graph');
+  const element = /** @type {KripkeModelElement} */ (document.createElement('kripke-graph'));
   element.model = kripkemodel;
   chatElement.log(element);
 }

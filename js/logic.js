@@ -1,6 +1,12 @@
 
 
-// Évaluation récursive sur un modèle de Kripke
+/**
+ * 
+ * @param {*} ast 
+ * @param {string} worldId 
+ * @param {import("./kripkemodel").KripkeModel} model 
+ * @returns 
+ */
 export function evaluateAST(ast, worldId, model) {
   const world = model.worlds.find(w => w.id === worldId);
   if (!world) throw new Error(`World '${worldId}' does not exist`);
@@ -21,11 +27,11 @@ export function evaluateAST(ast, worldId, model) {
     case 'IMP':
       return !evaluateAST(ast.left, worldId, model) || evaluateAST(ast.right, worldId, model);
     case 'BOX': {
-      const accessible = model.relations.filter(r => r.from === worldId).map(r => r.to);
+      const accessible = model.relations.filter(edge => (edge.from === worldId) && edge.agent == ast.agent).map(e => e.to);
       return accessible.every(targetId => evaluateAST(ast.expr, targetId, model));
     }
     case 'DIA': {
-      const accessible = model.relations.filter(r => r.from === worldId).map(r => r.to);
+      const accessible = model.relations.filter(edge => (edge.from === worldId) && edge.agent == ast.agent).map(r => r.to);
       return accessible.some(targetId => evaluateAST(ast.expr, targetId, model));
     }
   }

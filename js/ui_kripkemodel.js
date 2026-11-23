@@ -1,5 +1,5 @@
 const colors = { 'a': "red", "b": "#3b82f6", "c": "orange" };
-const WHITE = "white";
+const DEFAULT_COLOR = "black";
 
 class KripkeModelElement extends HTMLElement {
     constructor() {
@@ -8,6 +8,7 @@ class KripkeModelElement extends HTMLElement {
 
         /**  @type {import("./kripkemodel").KripkeModel} */
         this._model = { pointedWorld: "w0", worlds: [], relations: [] };
+        this.pos = {};
         this.draggedWorld = null;
     }
 
@@ -75,15 +76,18 @@ class KripkeModelElement extends HTMLElement {
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
             this.draggedWorld = this._model.worlds.find(
-                (w) => Math.hypot(w.x - x, w.y - y) <= 32
+                (w) => {
+                    const p = this.pos[w.id];
+                    return Math.hypot(p.x - x, p.y - y) <= 32}
             );
         });
 
         this.canvas.addEventListener('mousemove', (e) => {
             if (!this.draggedWorld) return;
             const rect = this.canvas.getBoundingClientRect();
-            this.draggedWorld.x = e.clientX - rect.left;
-            this.draggedWorld.y = e.clientY - rect.top;
+            const p = this.pos[this.draggedWorld.id];
+            p.x = e.clientX - rect.left;
+            p.y = e.clientY - rect.top;
             this.draw();
         });
 
@@ -143,12 +147,15 @@ class KripkeModelElement extends HTMLElement {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         this._model.worlds?.forEach((w) => {
-            if (w.x == undefined) {
-                w.x = Math.random() * this.canvas.width;
-                w.y = Math.random() * this.canvas.height;
+            if (this.pos[w.id] == undefined) {
+                this.pos[w.id] = { x: Math.random() * this.canvas.width, y: Math.random() * this.canvas.height };
             }
+        });
+
+        this._model.worlds?.forEach((w) => {
             if (w.id === this._model.pointedWorld) {
-                this.drawArrow(w.x - 64, w.y, w.x, w.y, WHITE);
+                const p = this.pos[w.id];
+                this.drawArrow(p.x - 64, p.y, p.x, p.y, DEFAULT_COLOR);
             }
         });
 
@@ -156,13 +163,16 @@ class KripkeModelElement extends HTMLElement {
             const w1 = this._model.worlds.find((w) => w.id === edge.from);
             const w2 = this._model.worlds.find((w) => w.id === edge.to);
             if (!w1 || !w2) return;
-            if (w1.id === w2.id) this.drawSelfLoop(w1.x, w1.y, colors[edge.agent]);
-            else this.drawArrow(w1.x, w1.y, w2.x, w2.y, colors[edge.agent]);
+            const p1 = this.pos[w1.id];
+            const p2 = this.pos[w2.id];
+            if (w1.id === w2.id) this.drawSelfLoop(p1.x, p1.y, colors[edge.agent]);
+            else this.drawArrow(p1.x, p1.y, p2.x, p2.y, colors[edge.agent]);
         });
 
         this._model.worlds?.forEach((w) => {
             this.ctx.beginPath();
-            this.ctx.arc(w.x, w.y, 32, 0, Math.PI * 2);
+            const p = this.pos[w.id];
+            this.ctx.arc(p.x, p.y, 32, 0, Math.PI * 2);
             this.ctx.fillStyle = '#262626';
             this.ctx.fill();
 
@@ -173,11 +183,11 @@ class KripkeModelElement extends HTMLElement {
             this.ctx.fillStyle = '#fff';
             this.ctx.font = 'bold 14px sans-serif';
             this.ctx.textAlign = 'center';
-            this.ctx.fillText(w.id, w.x, w.y - 4);
+            this.ctx.fillText(w.id, p.x, p.y - 4);
 
             this.ctx.fillStyle = '#a3e635';
             this.ctx.font = '12px monospace';
-            this.ctx.fillText((w.props && w.props.join(', ')) || '∅', w.x, w.y + 14);
+            this.ctx.fillText((w.props && w.props.join(', ')) || '∅', p.x, p.y + 14);
         });
     }
 }

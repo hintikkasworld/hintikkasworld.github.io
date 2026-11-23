@@ -14,21 +14,11 @@ class ChatElement extends HTMLElement {
           font-family: inherit;
         }
 
-        #chat-log {
-          flex: 1;
-          overflow-y: auto;
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          padding: 12px;
-          box-sizing: border-box;
-        }
-
         .message {
           padding: 8px 12px;
           border-radius: 6px;
-          background: #262626;
-          color: #e5e5e5;
+          background: #26262611;
+          color: black;
           word-break: break-word;
           white-space: pre-wrap;
         }
@@ -36,13 +26,13 @@ class ChatElement extends HTMLElement {
         .message.error {
           background: rgba(248, 113, 113, 0.15);
           border-left: 3px solid #f87171;
-          color: #fca5a5;
+          color: #c03131;
         }
 
         .message.success {
           background: rgba(74, 222, 128, 0.15);
           border-left: 3px solid #4ade80;
-          color: #86efac;
+          color: #00a73d;
         }
 
         .message.user {
@@ -56,7 +46,7 @@ class ChatElement extends HTMLElement {
           gap: 8px;
           padding: 10px 12px;
           border-top: 1px solid #333;
-          background: #141414;
+          background: #FFFFFF88;
           box-sizing: border-box;
         }
 
@@ -65,8 +55,8 @@ class ChatElement extends HTMLElement {
           padding: 8px 12px;
           border-radius: 6px;
           border: 1px solid #404040;
-          background: #262626;
-          color: #fff;
+          background: #26262622;
+          color: black;
           font-family: monospace;
           font-size: 14px;
           outline: none;
@@ -94,7 +84,6 @@ class ChatElement extends HTMLElement {
             height: 90%;
             overflow-y: auto;
             padding: 12px 20px;
-            background-color: #141414;
             border-top: 1px solid #333;
             font-family: 'Fira Code', monospace;
             font-size: 0.9rem;
@@ -102,25 +91,25 @@ class ChatElement extends HTMLElement {
         }
 
         .log-user {
-            color: #888;
+            color: #444;
         }
 
         .log-true {
-            color: #4ade80;
+            color: #049c3c;
             font-weight: bold;
         }
 
         .log-false {
-            color: #c09292;
+            color: #be0000;
             font-weight: bold;
         }
 
         .log-info {
-            color: #60a5fa;
+            color: #0f7afd;
         }
 
         .log-err {
-            color: #fbbf24;
+            color: #9c2c00;
         }
       </style>
 
