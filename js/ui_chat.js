@@ -119,7 +119,7 @@ class ChatElement extends HTMLElement {
         <input
           type="text"
           id="cmd-input"
-          placeholder="Type here your command, e.g. /check K p or /help"
+          placeholder="Type here your command, e.g. /check K_a p or /help"
           autocomplete="off"
         />
         <button type="submit">⮝</button>

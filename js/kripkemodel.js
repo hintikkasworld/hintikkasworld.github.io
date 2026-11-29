@@ -13,9 +13,9 @@ import { parseKripkeModel } from "./kripkemodel_parser.js";
 export let kripkemodel = {
   pointedWorld: "w0",
   worlds: [
-    { id: 'w0', props: ['p'], x: 250, y: 100, status: null },
-    { id: 'w1', props: ['p', 'q'], x: 480, y: 80, status: null },
-    { id: 'w2', props: ['q'], x: 480, y: 180, status: null }
+    { id: 'w0', props: ['p'] },
+    { id: 'w1', props: ['p', 'q'] },
+    { id: 'w2', props: ['q'] }
   ],
   relations: [
     { from: 'w0', to: 'w1', agent: "a" },
@@ -23,8 +23,6 @@ export let kripkemodel = {
     { from: 'w1', to: 'w1', agent: "c" }
   ]
 };
-
-
 
 
 export function setKripkeModel(newmodel) {

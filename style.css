@@ -10,12 +10,13 @@ body {
 
 kripke-graph {
     display: block;
-    width: 100%;
     height: 300px;
 }
 
 
-
+comics-view {
+    height: 300px;
+}
 
 #hint {
     position: absolute;
@@ -41,7 +42,7 @@ kripke-graph {
 button[type="submit"] {
     padding: 5px 15px;
     border: none;
-    font-size:x-large;
+    font-size: x-large;
     border-radius: 25px;
     background-color: #2563eb;
     color: white;
