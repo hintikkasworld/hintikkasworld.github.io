@@ -366,7 +366,7 @@ export class ComicsView extends HTMLElement {
         const shiftY = (this.openWorlds.length) * this.levelheight;
 
         this.canvasRealWorld.style.top = shiftY + "px";
-        this.canvasRealWorld.style.left = this.scene.clientWidth / 2 + 'px';
+        this.canvasRealWorld.style.left = (this.scene.clientWidth / 2 - this.canvasRealWorld.clientWidth / 2) + 'px';
         this.scene.querySelectorAll('.bullethought').forEach((t) => t.remove());
 
         if (fromlevel == 0) {

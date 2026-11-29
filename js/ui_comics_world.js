@@ -25,11 +25,11 @@ export class ComicsWorld extends HTMLElement {
         this.attachShadow({ mode: "open" });
         this.shadowRoot.innerHTML = `
             <style>
-                :host { display: inline-block; }
+                :host { display: inline-block; 
+                background-color: #ffd900;}
                 svg { display: block;  }
             </style>
             <svg width="320" height="200" viewBox="0 0 320 200" xmlns="${SVG_NS}">
-                <rect x="0" y="0" width="320" height="200" fill="#ffffff" stroke="#000000" stroke-width="2" />
                 <g class="layer"></g>
             </svg>
         `;

@@ -94,6 +94,16 @@ class ChatElement extends HTMLElement {
             color: #444;
         }
 
+        .log-row {
+          display: flex;
+          flex-direction: row;
+        }
+
+        
+
+      .log-row comics-view {
+         width: 100%;
+      }
         .log-true {
             color: #049c3c;
             font-weight: bold;

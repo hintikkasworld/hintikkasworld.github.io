@@ -49,6 +49,7 @@ class KripkeModelElement extends HTMLElement {
           width: 100%;
           height: 100%;
           cursor: grab;
+          background-color: rgba(255, 255, 255, 0.2);
         }
         canvas:active {
           cursor: grabbing;

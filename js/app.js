@@ -17,6 +17,7 @@ function logModel() {
   kripkemodelElement.model = kripkemodel;
 
   const element = document.createElement("div");
+  element.classList.add("log-row");
   element.appendChild(comics);
   element.appendChild(kripkemodelElement);
 
