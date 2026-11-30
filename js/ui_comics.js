@@ -98,8 +98,13 @@ export class ComicsView extends HTMLElement {
         this.createComicsWorld = (world) => {
             const comicsWorld = /** @type {ComicsWorld} */ (document.createElement("comics-world"));
 
-            comicsWorld.addImage("./img/agenta.png", 20, 40, 90, 110);
-            comicsWorld.addImage("./img/agentb.png", 80, 40, 90, 110);
+            comicsWorld.addImage("./img/agenta.png", 50, 40, 120);
+            comicsWorld.addImage("./img/agentb.png", 150, 40, 90);
+
+            if (world.props.includes("mud_a"))
+                comicsWorld.addImage("./img/mud.png", 85, 30, 50, 32);
+            if (world.props.includes("mud_b"))
+                comicsWorld.addImage("./img/mud.png", 170, 30, 50, 32);
 
             comicsWorld.addText(world.props.join(" "), 20, 160);
 
@@ -143,17 +148,9 @@ export class ComicsView extends HTMLElement {
      * @returns {Point2D}
      */
     cumulativeOffset(element) {
-        let top = 0;
-        let left = 0;
-        do {
-            top += element.offsetTop || 0;
-            left += element.offsetLeft || 0;
-            top -= element.scrollTop || 0;
-            left -= element.scrollLeft || 0;
-            element = /** @type {HTMLElement | null} */ (element.offsetParent);
-        } while (element != null && element != this.scene);
-
-        return { x: left, y: top };
+        const r = element.getBoundingClientRect();
+        const rbig = this.getBoundingClientRect();
+        return { x: r.left - rbig.left, y: r.top - rbig.top };
     }
 
     /**
@@ -164,7 +161,7 @@ export class ComicsView extends HTMLElement {
     getMaxLevelWidth() {
         return 550;
     }
-    levelheight
+    
     /**
      * Calcule la coordonnée Y d'une bulle selon son niveau.
      * @private

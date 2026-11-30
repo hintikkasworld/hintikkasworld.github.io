@@ -42,13 +42,14 @@ export class ComicsWorld extends HTMLElement {
         this.onClickAgent = fn;
     }
 
-    addImage(src, x = 10, y = 10, width = 80, height = 80) {
+    addImage(src, x = 10, y = 10, width = 80, height) {
         const img = document.createElementNS(SVG_NS, "image");
         img.setAttribute("href", src);
         img.setAttribute("x", "" + x);
         img.setAttribute("y", "" + y);
         img.setAttribute("width", "" + width);
-        img.setAttribute("height", "" + height);
+        if (height)
+            img.setAttribute("height", "" + height);
         img.onclick = (e) => {
             for (const a of ["a", "b", "c"])
                 if (src.indexOf(`agent${a}.png`) >= 0)
