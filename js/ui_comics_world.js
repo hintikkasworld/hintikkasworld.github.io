@@ -13,8 +13,8 @@ export class ComicsWorld extends HTMLElement {
                 return {
                     x1: parseInt(i.getAttribute("x")),
                     y1: parseInt(i.getAttribute("y")),
-                    w: parseInt(i.getAttribute("width")),
-                    h: parseInt(i.getAttribute("height")),
+                    w: i.getBoundingClientRect().width,
+                    h: i.getBoundingClientRect().height,
                 }
             }
         }

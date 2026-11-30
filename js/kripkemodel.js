@@ -1,7 +1,7 @@
 import { parseKripkeModel } from "./kripkemodel_parser.js";
 
 /**
- * @typedef { {id: string, props: string[]} } World
+ * @typedef {{ id: string } & Record<string, boolean | number | string>} World
  * @typedef { {from: string, to: string, agent: string} } Edge
  * @typedef { {pointedWorld: string, worlds: World[], relations: Edge[]} } KripkeModel
  */
@@ -13,14 +13,14 @@ import { parseKripkeModel } from "./kripkemodel_parser.js";
 export let kripkemodel = {
   pointedWorld: "w0",
   worlds: [
-    { id: 'w0', props: ['p'] },
-    { id: 'w1', props: ['p', 'q'] },
-    { id: 'w2', props: ['q'] }
+    { id: "w0", p: true,  q: false },
+    { id: "w1", p: true,  q: true  },
+    { id: "w2", p: false, q: true  }
   ],
   relations: [
-    { from: 'w0', to: 'w1', agent: "a" },
-    { from: 'w0', to: 'w2', agent: "b" },
-    { from: 'w1', to: 'w1', agent: "c" }
+    { from: "w0", to: "w1", agent: "a" },
+    { from: "w0", to: "w2", agent: "b" },
+    { from: "w1", to: "w1", agent: "c" }
   ]
 };
 

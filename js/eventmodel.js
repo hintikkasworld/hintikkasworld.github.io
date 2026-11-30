@@ -36,24 +36,13 @@ export function productUpdate(M, E, options = {}) {
         continue;
       }
 
-      const baseProps = w.props ?? [];
-      const nextProps = new Set(baseProps);
+      const productWorld = {};
 
-      for (const { atom, value } of ev.post ?? [])
-        if (evaluateFormula(parseFormula(value), w.id, M))
-          nextProps.add(atom);
-        else
-          nextProps.delete(atom);
-
-
-
-      const id = pairId(w.id, ev.id);
-      productWorlds.push({
-        id,
-        worldId: w.id,
-        eventId: ev.id,
-        props: [...nextProps],
-      });
+      productWorld.id = pairId(w.id, ev.id);
+      for (const { atom, value } of ev.post ?? []) {
+        productWorld[atom] = evaluateFormula(parseFormula(value), w.id, M);
+      }
+      productWorlds.push(productWorld);
       validPairs.add(`${w.id}\0${ev.id}`);
     }
   }

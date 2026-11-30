@@ -92,7 +92,7 @@ export class ComicsView extends HTMLElement {
 
         /**
          * 
-         * @param {*} world 
+         * @param {import('./kripkemodel').World} world 
          * @returns {ComicsWorld} 
          */
         this.createComicsWorld = (world) => {
@@ -101,12 +101,10 @@ export class ComicsView extends HTMLElement {
             comicsWorld.addImage("./img/agenta.png", 50, 40, 120);
             comicsWorld.addImage("./img/agentb.png", 150, 40, 90);
 
-            if (world.props.includes("mud_a"))
+            if (world["mud_a"])
                 comicsWorld.addImage("./img/mud.png", 85, 30, 50, 32);
-            if (world.props.includes("mud_b"))
+            if (world["mud_b"])
                 comicsWorld.addImage("./img/mud.png", 170, 30, 50, 32);
-
-            comicsWorld.addText(world.props.join(" "), 20, 160);
 
             return comicsWorld;
         };
@@ -161,7 +159,7 @@ export class ComicsView extends HTMLElement {
     getMaxLevelWidth() {
         return 550;
     }
-    
+
     /**
      * Calcule la coordonnée Y d'une bulle selon son niveau.
      * @private
@@ -189,15 +187,14 @@ export class ComicsView extends HTMLElement {
         const circle = (x, y, r) => {
             const circleElement = document.createElement('div');
             circleElement.className = 'bullethought';
-            circleElement.style.left = x - r + 'px';
+            circleElement.style.left = (x - r) + 'px';
             circleElement.style.width = 2 * r + 'px';
             circleElement.style.height = 2 * r + 'px';
-            circleElement.style.top = y - r + 'px';
+            circleElement.style.top = (y - r) + 'px';
             this.scene.appendChild(circleElement);
         };
-        const pas = 20;
+        const pas = 24;
         const imax = (y1 - y2) / pas;
-
         let y = y1;
         let r = 3;
         for (let i = 0; i <= imax; i++) {
@@ -207,7 +204,7 @@ export class ComicsView extends HTMLElement {
                 return;
             circle(x, y, r);
             y -= pas;
-            r *= 1.5;
+            r *= 1.4;
         }
     }
 
@@ -381,15 +378,16 @@ export class ComicsView extends HTMLElement {
             const u = worldagent.world;
             const comicsWorldU = this.canvasFromWorld[level - 1].get(u);
 
-            const LEVEL_BULLE_HEIGHT = 150;
+            const LEVEL_BULLE_HEIGHT = 50;
             const y = this.getYLevelBulle(level) + LEVEL_BULLE_HEIGHT;
             let x1 = this.getWorldPosition(level - 1, u).x;
             let y1 = this.getWorldPosition(level - 1, u).y;
-            const ZOOM_WORLDS_IN_BUBBLES = 0.7;
-            const factor = (level == 0) ? 1.0 : ZOOM_WORLDS_IN_BUBBLES;
-            x1 += factor * (comicsWorldU.getAgentRectangle(worldagent.agent).x1 + comicsWorldU.getAgentRectangle(worldagent.agent).w / 2);
-            y1 += 1 * (comicsWorldU.getAgentRectangle(worldagent.agent).y1 + comicsWorldU.getAgentRectangle(worldagent.agent).h / 2) - 96;
 
+            const ZOOM_WORLDS_IN_BUBBLES = 0.7;
+            const factor = (level < 1) ? 1.0 : ZOOM_WORLDS_IN_BUBBLES;
+            const agentRect = comicsWorldU.getAgentRectangle(worldagent.agent);
+            x1 += factor * (agentRect.x1 + agentRect.w * 0.7);
+            y1 += 1 * (agentRect.y1);
             this.drawThinkingCircles(x1, y1, x1, y);
 
             if (level > fromlevel) {

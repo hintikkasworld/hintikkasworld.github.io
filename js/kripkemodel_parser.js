@@ -1,5 +1,10 @@
+/**
+ * 
+ * @param {string} source 
+ * @returns {import("./kripkemodel").KripkeModel}
+ */
 export function parseKripkeModel(source) {
-  const worlds = new Map(); // id -> { id, atoms: [] }
+  const worlds = new Map();
   const relations = []; // { from, to, agent }
   const constraints = []; // { kind, agents }
   let pointedWorld = null;
@@ -7,16 +12,14 @@ export function parseKripkeModel(source) {
   const ensureWorld = (id) => {
     if (!id) return null;
     if (!worlds.has(id)) {
-      worlds.set(id, { id, props: [] });
+      worlds.set(id, { id });
     }
     return worlds.get(id);
   };
 
   const addAtom = (id, atom) => {
     const w = ensureWorld(id);
-    if (w && !w.props.includes(atom)) {
-      w.props.push(atom);
-    }
+    w[atom] = true;
   };
 
   const addEdge = (from, to, agent = "default") => {
@@ -39,10 +42,10 @@ export function parseKripkeModel(source) {
         rawAgents === "*"
           ? "*"
           : rawAgents
-              .slice(1, -1)
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean);
+            .slice(1, -1)
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
       constraints.push({ kind, agents });
       continue;
     }

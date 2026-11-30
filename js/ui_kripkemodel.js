@@ -277,12 +277,19 @@ class KripkeModelElement extends HTMLElement {
 
             this.ctx.fillStyle = '#a3e635';
             this.ctx.font = '12px monospace';
-            this.ctx.fillText((w.props && w.props.join(', ')) || '∅', p.x, p.y + 14);
+
+            const txtVal = Object.entries(w).filter(([key]) => key !== "id")
+                .map(([key, val]) => {
+                    if (typeof val === "boolean") return val ? key : `¬${key}`;
+                    return `${key} = ${val}`;
+                })
+                .join(", ");
+            this.ctx.fillText(txtVal, p.x, p.y + 14);
         });
 
 
 
-     //   this.canvas.style.height = Math.max(...Object.values(this.pos).map(p => p.y)) + "px";
+        //   this.canvas.style.height = Math.max(...Object.values(this.pos).map(p => p.y)) + "px";
 
     }
 

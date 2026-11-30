@@ -17,7 +17,7 @@ export function evaluateAST(ast, worldId, model) {
         return true;
       if (ast.name == "false")
         return false;
-      return world.props.includes(ast.name);
+      return world[ast.name];
     case 'NOT':
       return !evaluateAST(ast.expr, worldId, model);
     case 'AND':
