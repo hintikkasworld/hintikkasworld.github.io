@@ -76,6 +76,11 @@ const UNARY_RULES = [
     pattern: /^not(?:\s+(.*))?$/,
     build: (_, phi) => `~${phi}`,
   },
+  // Négation logique standard ("not ...")
+  {
+    pattern: /^~(?:\s+(.*))?$/,
+    build: (_, phi) => `~${phi}`,
+  },
 ];
 
 // ============================================================================
@@ -128,7 +133,7 @@ function matchAtom(phrase, atomMap) {
   }
 
   if (bestAtom) return bestAtom;
-  throw new Error(`Proposition atomique non reconnue : "${phrase}"`);
+  throw new Error(`Atomic proposition not recognized: "${phrase}"`);
 }
 
 
@@ -173,14 +178,14 @@ export function nl2strformula(
   function parseUnary() {
     const tok = peek();
     if (!tok) {
-      throw new Error("Fin d'entrée inattendue lors de l'analyse.");
+      throw new Error("Weird end of analysis.");
     }
 
     if (tok.type === "(") {
       consume();
       const inner = parseBinary();
       if (peek()?.type !== ")") {
-        throw new Error("Parenthèse fermante ')' manquante.");
+        throw new Error("Missing ending parenthesis ')'.");
       }
       consume();
       return inner;

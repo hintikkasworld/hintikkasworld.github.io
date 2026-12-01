@@ -1,5 +1,5 @@
 import { kripkemodel, load, setKripkeModel } from './kripkemodel.js';
-import { evaluateAST, checkFrameProperties } from './model_checker.js';
+import { evaluateAST } from './model_checker.js';
 import { parseFormula } from './formula_parser.js';
 import { parseEventModel } from './eventmodel_parser.js';
 import { productUpdate } from './eventmodel.js';
@@ -58,7 +58,6 @@ function processCommand(raw) {
         chatElement.log("  /check <formula>                      -> Check a formula in the pointed world");
         chatElement.log("  /announce <formula>                   -> Publicly announce a formula");
         chatElement.log("  /privatelyannounce <agent> <formula>  -> Privately announce a formula to an agent");
-        chatElement.log("  /frame                                -> Show the frame properties of the currrent Kripke model (e.g. S4, S5...)");
         chatElement.log("  /clear                                -> Clear the terminal");
         break;
 
@@ -99,11 +98,11 @@ function processCommand(raw) {
 
       case '/announce': {
         const formulaStr = parts.slice(1).join(' ');
-        if (!formulaStr) throw new Error("Usage: /announce <formule>");
+        if (!formulaStr) throw new Error("Usage: /announce <formula>");
         const ast = nlFormula2AST(formulaStr);
         const res = evaluateAST(ast, kripkemodel.pointedWorld, kripkemodel);
         if (!res)
-          chatElement.log("Impossible to announce since formula does not hold at the current pointed world", 'log-err');
+          throw Error("Impossible to announce since formula does not hold at the current pointed world");
         const worlds = kripkemodel.worlds.filter((w) => evaluateAST(ast, w.id, kripkemodel));
         const worldIds = new Set(worlds.map((w) => w.id));
 
@@ -144,13 +143,6 @@ function processCommand(raw) {
         break;
       }
 
-      case '/frame': {
-        const p = checkFrameProperties(kripkemodel);
-        chatElement.log(`Property : Reflexive=${p.reflexive ? 'Yes' : 'No'} | Symetric=${p.symmetric ? 'Yes' : 'No'} | Transitive=${p.transitive ? 'Yes' : 'No'} | Euclidean=${p.euclidean ? 'Yes' : 'No'}`, 'log-info');
-        chatElement.log(`Logical systems: ${p.systems}`, 'log-true');
-        break;
-      }
-
       default:
         try {
           const formulaStr = nl2strformula(text);
@@ -160,7 +152,7 @@ function processCommand(raw) {
         }
     }
   } catch (err) {
-    chatElement.log(`Error : ${err.message}`, "log-err");
+    chatElement.log(`Error: ${err.message}`, "log-err");
   }
 }
 

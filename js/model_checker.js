@@ -5,7 +5,7 @@
  * @param {*} ast 
  * @param {string} worldId 
  * @param {import("./kripkemodel").KripkeModel} model 
- * @returns 
+ * @returns {boolean}
  */
 export function evaluateAST(ast, worldId, model) {
   const world = model.worlds.find(w => w.id === worldId);
@@ -17,7 +17,7 @@ export function evaluateAST(ast, worldId, model) {
         return true;
       if (ast.name == "false")
         return false;
-      return world[ast.name];
+      return world[ast.name] == true;
     case 'NOT':
       return !evaluateAST(ast.expr, worldId, model);
     case 'AND':
@@ -37,24 +37,3 @@ export function evaluateAST(ast, worldId, model) {
   }
 }
 
-// Vérification des propriétés de la relation d'accessibilité
-export function checkFrameProperties(model) {
-  const ids = model.worlds.map(w => w.id);
-  const hasRel = (a, b) => model.relations.some(r => r.from === a && r.to === b);
-
-  const reflexive = ids.every(w => hasRel(w, w));
-  const symmetric = model.relations.every(r => hasRel(r.to, r.from));
-  const transitive = model.relations.every(r1 =>
-    model.relations.filter(r2 => r2.from === r1.to).every(r2 => hasRel(r1.from, r2.to))
-  );
-  const euclidean = model.relations.every(r1 =>
-    model.relations.filter(r2 => r2.from === r1.from).every(r2 => hasRel(r1.to, r2.to))
-  );
-
-  let sys = ['K'];
-  if (reflexive) sys.push('T');
-  if (reflexive && transitive) sys.push('S4');
-  if (reflexive && symmetric && transitive) sys.push('S5');
-
-  return { reflexive, symmetric, transitive, euclidean, systems: sys.join(', ') };
-}
