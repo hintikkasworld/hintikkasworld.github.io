@@ -33,6 +33,7 @@ export function setKripkeModel(newmodel) {
 export function load(name) {
   switch (name) {
     case "muddychildren":
+    case "muddy children":
       kripkemodel = parseKripkeModel(`
 S5([a,b])
 w00 -a-> w10
@@ -45,6 +46,10 @@ w01 : mud_b
 -> w11
 `);
       break;
+
+
+
+      
     default:
       throw Error("unkown example");
   }

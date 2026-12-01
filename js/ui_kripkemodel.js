@@ -220,7 +220,7 @@ class KripkeModelElement extends HTMLElement {
         const strokeColor = color || DEFAULT_COLOR;
 
         this.ctx.beginPath();
-        this.ctx.arc(x, y - 36, 18 + shift * 3, 0.2 * Math.PI, 0.8 * Math.PI, true);
+        this.ctx.arc(x, y - 36, 14 + shift * 3, 0.2 * Math.PI, 0.8 * Math.PI, true);
         this.ctx.strokeStyle = strokeColor;
         this.ctx.lineWidth = 2;
         this.ctx.stroke();
@@ -231,10 +231,16 @@ class KripkeModelElement extends HTMLElement {
         this.ctx.fill();
 
         if (label) {
+            const labelX = x;
+            const labelY = y - 48 - 15 * shift;
+            const textWidth = this.ctx.measureText(label).width;
+            this.ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            this.ctx.fillRect(labelX - textWidth / 2 - 3, labelY - 8, textWidth + 6, 16);
+
             this.ctx.font = 'bold 12px monospace';
             this.ctx.textAlign = 'center';
             this.ctx.fillStyle = strokeColor;
-            this.ctx.fillText(label, x, y - 58);
+            this.ctx.fillText(label, x, y - 48 - 15 * shift);
         }
     }
 
@@ -256,7 +262,7 @@ class KripkeModelElement extends HTMLElement {
             const p1 = this.pos[w1.id];
             const p2 = this.pos[w2.id];
             if (w1.id === w2.id) this.drawSelfLoop(p1.x, p1.y, colors[edge.label], (edge.label.charCodeAt(0) - 'a'.charCodeAt(0)), edge.label);
-            else this.drawArrow(p1.x, p1.y, p2.x, p2.y, colors[edge.label], (edge.label.charCodeAt(0) - 'a'.charCodeAt(0)) * 20, edge.label);
+            else this.drawArrow(p1.x, p1.y, p2.x, p2.y, colors[edge.label], 10 + (edge.label.charCodeAt(0) - 'a'.charCodeAt(0)) * 10, edge.label);
         });
 
         this._model.worlds?.forEach((w) => {

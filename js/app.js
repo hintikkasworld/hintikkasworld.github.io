@@ -56,9 +56,13 @@ function processCommand(raw) {
         chatElement.log("  /load muddychildren                   -> Load an example");
         chatElement.log("  /show                                 -> Show the current Kripke model");
         chatElement.log("  /check <formula>                      -> Check a formula in the pointed world");
+        chatElement.log("               Examples of formulas:  mud_a, a knows that b is muddy, not (mud_a and K_b mud_b)");
         chatElement.log("  /announce <formula>                   -> Publicly announce a formula");
         chatElement.log("  /privatelyannounce <agent> <formula>  -> Privately announce a formula to an agent");
+        chatElement.log("               Example:  /privatelyannounce a K_b mud_a");
+
         chatElement.log("  /clear                                -> Clear the terminal");
+
         break;
 
       case '/clear':
