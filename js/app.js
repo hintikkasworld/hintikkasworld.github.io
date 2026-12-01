@@ -49,7 +49,13 @@ function processCommand(raw) {
       chatElement.log("  /announce <formula>                   -> Publicly announce a formula");
       chatElement.log("  /privatelyannounce <agent> <formula>  -> Privately announce a formula to an agent");
       chatElement.log("  /frame                                -> Show the frame properties of the currrent Kripke model (e.g. S4, S5...)");
+      chatElement.log("  /clear                                -> Clear the terminal");
       break;
+
+    case '/clear':
+      chatElement.clear();
+      break;
+
 
     case '/show':
       logModel();
@@ -92,6 +98,8 @@ function processCommand(raw) {
         relations: kripkemodel.relations.filter((e) => worldIds.has(e.from) && worldIds.has(e.to))
       });
 
+      logModel();
+
       break;
     }
 
@@ -116,6 +124,7 @@ function processCommand(raw) {
 
       console.log(eventModel);
       setKripkeModel(productUpdate(kripkemodel, eventModel));
+      logModel();
 
       break;
     }

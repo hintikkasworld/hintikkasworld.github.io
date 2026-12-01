@@ -57,17 +57,11 @@
     position: absolute;
 }
 
-.canvasWorld {
-    background-color: #f7d64f;
-}
 
 .copyRealWorld {
     border-bottom: solid 2px black;
 }
 
-.canvasWorld:hover {
-    opacity: 0.9;
-}
 
 #scene {
     display: block;

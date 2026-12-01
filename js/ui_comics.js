@@ -57,7 +57,6 @@ export class ComicsView extends HTMLElement {
             const pointedWorld = this.env.getPointedWorld();
             this.canvasRealWorld = this.createComicsWorld(pointedWorld);
             this.canvasRealWorld.id = 'canvasRealWorld';
-            this.canvasRealWorld.className = 'canvasWorld';
             this.scene.appendChild(this.canvasRealWorld);
             this.canvasRealWorld.setOnClickAgent((agent) => { this.modifyOpenWorldsClick(0, this.canvasRealWorld, pointedWorld, agent) });
             this.compute(0);
@@ -378,15 +377,15 @@ export class ComicsView extends HTMLElement {
             const u = worldagent.world;
             const comicsWorldU = this.canvasFromWorld[level - 1].get(u);
 
-            const LEVEL_BULLE_HEIGHT = 50;
+            const LEVEL_BULLE_HEIGHT = 150;
             const y = this.getYLevelBulle(level) + LEVEL_BULLE_HEIGHT;
             let x1 = this.getWorldPosition(level - 1, u).x;
             let y1 = this.getWorldPosition(level - 1, u).y;
 
             const ZOOM_WORLDS_IN_BUBBLES = 0.7;
-            const factor = (level < 1) ? 1.0 : ZOOM_WORLDS_IN_BUBBLES;
+            const factor = (level <= 1) ? 1.0 : ZOOM_WORLDS_IN_BUBBLES;
             const agentRect = comicsWorldU.getAgentRectangle(worldagent.agent);
-            x1 += factor * (agentRect.x1 + agentRect.w * 0.7);
+            x1 += factor * (agentRect.x1 + agentRect.w / 2);
             y1 += 1 * (agentRect.y1);
             this.drawThinkingCircles(x1, y1, x1, y);
 
