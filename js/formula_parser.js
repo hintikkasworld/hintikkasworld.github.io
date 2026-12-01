@@ -49,7 +49,7 @@ export function parseFormula(str) {
 
     function parseOr() {
         let left = parseAnd();
-        while (peek() === '|') {
+        while (peek() === '|' || peek() === 'v') {
             consume();
             left = { type: 'OR', left, right: parseAnd() };
         }
@@ -58,7 +58,7 @@ export function parseFormula(str) {
 
     function parseAnd() {
         let left = parseUnary();
-        while (peek() === '&') {
+        while (peek() === '&' || peek() === '^') {
             consume();
             left = { type: 'AND', left, right: parseUnary() };
         }

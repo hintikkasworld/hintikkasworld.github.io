@@ -22,11 +22,11 @@ export function parseKripkeModel(source) {
     w[atom] = true;
   };
 
-  const addEdge = (from, to, agent = "default") => {
+  const addEdge = (from, to, label = "default") => {
     ensureWorld(from);
     ensureWorld(to);
-    if (!relations.some((e) => e.from === from && e.to === to && e.agent === agent)) {
-      relations.push({ from, to, agent });
+    if (!relations.some((e) => e.from === from && e.to === to && e.label === label)) {
+      relations.push({ from, to, label });
     }
   };
 
@@ -61,9 +61,9 @@ export function parseKripkeModel(source) {
     // 3. Relation d'accessibilité : w0 -a-> w1, w2 ou w0 -> w1
     const relMatch = line.match(/^([A-Za-z_]\w*)\s*(?:-([A-Za-z_]\w*))?->\s*(.+)$/);
     if (relMatch) {
-      const [, from, agent = "default", targets] = relMatch;
+      const [, from, label = "default", targets] = relMatch;
       for (const to of targets.split(",").map((s) => s.trim()).filter(Boolean)) {
-        addEdge(from, to, agent);
+        addEdge(from, to, label);
       }
       continue;
     }
@@ -89,7 +89,7 @@ export function parseKripkeModel(source) {
     "a",
     "b",
     "c",
-    ...relations.map((e) => e.agent),
+    ...relations.map((e) => e.label),
   ]);
 
   for (const { kind, agents } of constraints) {
@@ -106,48 +106,48 @@ export function parseKripkeModel(source) {
   };
 }
 
-function closeAgentRelations(relations, worldIds, agent, kind) {
+function closeAgentRelations(relations, worldIds, label, kind) {
   const needsRefl = ["T", "B", "S4", "S5"].includes(kind);
   const needsSym = ["B", "S5"].includes(kind);
   const needsTrans = ["K4", "S4", "S5"].includes(kind);
   const needsSerial = kind === "D";
 
   const hasEdge = (from, to) =>
-    relations.some((e) => e.from === from && e.to === to && e.agent === agent);
+    relations.some((e) => e.from === from && e.to === to && e.label === label);
 
   if (needsRefl) {
     for (const w of worldIds) {
-      if (!hasEdge(w, w)) relations.push({ from: w, to: w, agent });
+      if (!hasEdge(w, w)) relations.push({ from: w, to: w, label });
     }
   }
 
   if (needsSerial) {
     for (const w of worldIds) {
-      const hasOutgoing = relations.some((e) => e.from === w && e.agent === agent);
-      if (!hasOutgoing) relations.push({ from: w, to: w, agent });
+      const hasOutgoing = relations.some((e) => e.from === w && e.label === label);
+      if (!hasOutgoing) relations.push({ from: w, to: w, label });
     }
   }
 
   let added = true;
   while (added) {
     added = false;
-    const agentEdges = relations.filter((e) => e.agent === agent);
+    const agentEdges = relations.filter((e) => e.label === label);
 
     if (needsSym) {
       for (const { from, to } of agentEdges) {
         if (!hasEdge(to, from)) {
-          relations.push({ from: to, to: from, agent });
+          relations.push({ from: to, to: from, label });
           added = true;
         }
       }
     }
 
     if (needsTrans) {
-      const currentEdges = relations.filter((e) => e.agent === agent);
+      const currentEdges = relations.filter((e) => e.label === label);
       for (const { from: u, to: v } of currentEdges) {
         for (const { from: v2, to: t } of currentEdges) {
           if (v === v2 && !hasEdge(u, t)) {
-            relations.push({ from: u, to: t, agent });
+            relations.push({ from: u, to: t, label });
             added = true;
           }
         }

@@ -255,8 +255,8 @@ class KripkeModelElement extends HTMLElement {
             if (!w1 || !w2) return;
             const p1 = this.pos[w1.id];
             const p2 = this.pos[w2.id];
-            if (w1.id === w2.id) this.drawSelfLoop(p1.x, p1.y, colors[edge.agent], (edge.agent.charCodeAt(0) - 'a'.charCodeAt(0)), edge.agent);
-            else this.drawArrow(p1.x, p1.y, p2.x, p2.y, colors[edge.agent], (edge.agent.charCodeAt(0) - 'a'.charCodeAt(0)) * 20, edge.agent);
+            if (w1.id === w2.id) this.drawSelfLoop(p1.x, p1.y, colors[edge.label], (edge.label.charCodeAt(0) - 'a'.charCodeAt(0)), edge.label);
+            else this.drawArrow(p1.x, p1.y, p2.x, p2.y, colors[edge.label], (edge.label.charCodeAt(0) - 'a'.charCodeAt(0)) * 20, edge.label);
         });
 
         this._model.worlds?.forEach((w) => {

@@ -2,7 +2,7 @@ import { parseKripkeModel } from "./kripkemodel_parser.js";
 
 /**
  * @typedef {{ id: string } & Record<string, boolean | number | string>} World
- * @typedef { {from: string, to: string, agent: string} } Edge
+ * @typedef { {from: string, to: string, label: string} } Edge
  * @typedef { {pointedWorld: string, worlds: World[], relations: Edge[]} } KripkeModel
  */
 
@@ -13,14 +13,14 @@ import { parseKripkeModel } from "./kripkemodel_parser.js";
 export let kripkemodel = {
   pointedWorld: "w0",
   worlds: [
-    { id: "w0", p: true,  q: false },
-    { id: "w1", p: true,  q: true  },
-    { id: "w2", p: false, q: true  }
+    { id: "w0", p: true, q: false },
+    { id: "w1", p: true, q: true },
+    { id: "w2", p: false, q: true }
   ],
   relations: [
-    { from: "w0", to: "w1", agent: "a" },
-    { from: "w0", to: "w2", agent: "b" },
-    { from: "w1", to: "w1", agent: "c" }
+    { from: "w0", to: "w1", label: "a" },
+    { from: "w0", to: "w2", label: "b" },
+    { from: "w1", to: "w1", label: "c" }
   ]
 };
 
@@ -45,7 +45,10 @@ w01 : mud_b
 -> w11
 `);
       break;
+    default:
+      throw Error("unkown example");
   }
+
 }
 
 

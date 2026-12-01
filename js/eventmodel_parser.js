@@ -19,11 +19,11 @@ export function parseEventModel(source) {
     return events.get(id);
   };
 
-  const addEdge = (from, to, agent = "default") => {
+  const addEdge = (from, to, label = "default") => {
     ensureEvent(from);
     ensureEvent(to);
-    if (!relations.some((e) => e.from === from && e.to === to && e.agent === agent)) {
-      relations.push({ from, to, agent });
+    if (!relations.some((e) => e.from === from && e.to === to && e.label === label)) {
+      relations.push({ from, to, label });
     }
   };
 
@@ -58,9 +58,9 @@ export function parseEventModel(source) {
     // 3. Relation d'accessibilité : e0 -a-> e1, e2 ou e0 -> e1
     const relMatch = line.match(/^([A-Za-z_]\w*)\s*(?:-([A-Za-z_]\w*))?->\s*(.+)$/);
     if (relMatch) {
-      const [, from, agent = "default", targets] = relMatch;
+      const [, from, label = "default", targets] = relMatch;
       for (const to of targets.split(",").map((s) => s.trim()).filter(Boolean)) {
-        addEdge(from, to, agent);
+        addEdge(from, to, label);
       }
       continue;
     }
@@ -112,13 +112,13 @@ export function parseEventModel(source) {
     "a",
     "b",
     "c",
-    ...relations.map((e) => e.agent),
+    ...relations.map((e) => e.label),
   ]);
 
   for (const { kind, agents } of constraints) {
     const targetAgents = agents === "*" ? [...knownAgents] : agents;
-    for (const agent of targetAgents) {
-      closeAgentRelations(relations, [...events.keys()], agent, kind);
+    for (const label of targetAgents) {
+      closeAgentRelations(relations, [...events.keys()], label, kind);
     }
   }
 
@@ -129,48 +129,48 @@ export function parseEventModel(source) {
   };
 }
 
-function closeAgentRelations(relations, eventIds, agent, kind) {
+function closeAgentRelations(relations, eventIds, label, kind) {
   const needsRefl = ["T", "B", "S4", "S5"].includes(kind);
   const needsSym = ["B", "S5"].includes(kind);
   const needsTrans = ["K4", "S4", "S5"].includes(kind);
   const needsSerial = kind === "D";
 
   const hasEdge = (from, to) =>
-    relations.some((e) => e.from === from && e.to === to && e.agent === agent);
+    relations.some((e) => e.from === from && e.to === to && e.label === label);
 
   if (needsRefl) {
     for (const e of eventIds) {
-      if (!hasEdge(e, e)) relations.push({ from: e, to: e, agent });
+      if (!hasEdge(e, e)) relations.push({ from: e, to: e, label });
     }
   }
 
   if (needsSerial) {
     for (const e of eventIds) {
-      const hasOutgoing = relations.some((rel) => rel.from === e && rel.agent === agent);
-      if (!hasOutgoing) relations.push({ from: e, to: e, agent });
+      const hasOutgoing = relations.some((rel) => rel.from === e && rel.label === label);
+      if (!hasOutgoing) relations.push({ from: e, to: e, label });
     }
   }
 
   let added = true;
   while (added) {
     added = false;
-    const agentEdges = relations.filter((e) => e.agent === agent);
+    const agentEdges = relations.filter((e) => e.label === label);
 
     if (needsSym) {
       for (const { from, to } of agentEdges) {
         if (!hasEdge(to, from)) {
-          relations.push({ from: to, to: from, agent });
+          relations.push({ from: to, to: from, label });
           added = true;
         }
       }
     }
 
     if (needsTrans) {
-      const currentEdges = relations.filter((e) => e.agent === agent);
+      const currentEdges = relations.filter((e) => e.label === label);
       for (const { from: u, to: v } of currentEdges) {
         for (const { from: v2, to: t } of currentEdges) {
           if (v === v2 && !hasEdge(u, t)) {
-            relations.push({ from: u, to: t, agent });
+            relations.push({ from: u, to: t, label });
             added = true;
           }
         }

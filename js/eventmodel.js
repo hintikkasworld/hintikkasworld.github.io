@@ -1,9 +1,9 @@
 import { parseFormula } from "./formula_parser.js";
-import { evaluateAST } from "./logic.js";
+import { evaluateAST } from "./model_checker.js";
 
 /**
  * @typedef { {id: string, pre: string, post: {atom: string, value: string}[]} } PossibleEvent
- * @typedef { {from: string, to: string, agent: string} } Edge
+ * @typedef { {from: string, to: string, label: string} } Edge
  * @typedef { {pointedEvent: string, events: PossibleEvent[], relations: Edge[]} } EventModel
  */
 
@@ -36,7 +36,7 @@ export function productUpdate(M, E, options = {}) {
         continue;
       }
 
-      const productWorld = {};
+      const productWorld = {...w};
 
       productWorld.id = pairId(w.id, ev.id);
       for (const { atom, value } of ev.post ?? []) {
@@ -55,7 +55,7 @@ export function productUpdate(M, E, options = {}) {
 
   for (const e1 of kripkeEdges) {
     for (const e2 of eventEdges) {
-      if (e1.agent !== e2.agent) continue;
+      if (e1.label !== e2.label) continue;
 
       const fromPairKey = `${e1.from}\0${e2.from}`;
       const toPairKey = `${e1.to}\0${e2.to}`;
@@ -65,14 +65,14 @@ export function productUpdate(M, E, options = {}) {
 
       const from = pairId(e1.from, e2.from);
       const to = pairId(e1.to, e2.to);
-      const edgeKey = `${e1.agent}\0${from}\0${to}`;
+      const edgeKey = `${e1.label}\0${from}\0${to}`;
 
       if (!seenEdges.has(edgeKey)) {
         seenEdges.add(edgeKey);
         productRelations.push({
           from,
           to,
-          agent: e1.agent,
+          label: e1.label,
         });
       }
     }

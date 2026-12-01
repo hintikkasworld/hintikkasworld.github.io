@@ -1,10 +1,11 @@
 import { kripkemodel, load, setKripkeModel } from './kripkemodel.js';
-import { evaluateAST, checkFrameProperties } from './logic.js';
+import { evaluateAST, checkFrameProperties } from './model_checker.js';
 import { parseFormula } from './formula_parser.js';
 import { parseEventModel } from './eventmodel_parser.js';
 import { productUpdate } from './eventmodel.js';
 import { ComicsView } from './ui_comics.js';
 import { ComicsEnvironmentKripkeModel } from './ComicsEnvironment.js';
+import { nl2strformula } from './nl_formula.js';
 
 
 const chatElement = /** @type {ChatElement} */ (document.querySelector("chat-element"));
@@ -64,8 +65,13 @@ function processCommand(raw) {
 
 
     case '/load':
-      load(parts[1]);
-      logModel();
+      try {
+        load(parts[1]);
+        logModel();
+      }
+      catch (e) {
+        chatElement.log("Unknown example to load. Type /help to see the list.", "log-err");
+      }
       break;
 
 
@@ -137,7 +143,12 @@ function processCommand(raw) {
     }
 
     default:
-      chatElement.log("Unknown command. Type /help to see the list.", "log-err");
+      try {
+        const formulaStr = nl2strformula(text);
+        processCommand(`/check ${formulaStr}`);
+      } catch (e) {
+        chatElement.log("Unknown command. Type /help to see the list.", "log-err");
+      }
   }
   /*} catch (err) {
     chatElement.log(`Error : ${err.message}`, "log-err");
