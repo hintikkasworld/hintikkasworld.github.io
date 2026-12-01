@@ -54,6 +54,8 @@ function processCommand(raw) {
       case '/help':
         chatElement.log("Commands:", "log-info");
         chatElement.log("  /load muddychildren                   -> Load an example");
+        chatElement.log("   Available examples are: muddychildren, three muddy children, ");
+
         chatElement.log("  /show                                 -> Show the current Kripke model");
         chatElement.log("  /check <formula>                      -> Check a formula in the pointed world");
         chatElement.log("               Examples of formulas:  mud_a, a knows that b is muddy, not (mud_a and K_b mud_b)");
@@ -78,7 +80,7 @@ function processCommand(raw) {
 
       case '/load':
         try {
-          load(parts[1]);
+          load(parts.slice(1).join(' '));
           logModel();
         }
         catch (e) {

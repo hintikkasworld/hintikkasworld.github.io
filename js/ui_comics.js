@@ -100,6 +100,15 @@ export class ComicsView extends HTMLElement {
             comicsWorld.addImage("./img/agenta.png", 50, 40, 120);
             comicsWorld.addImage("./img/agentb.png", 150, 40, 90);
 
+            if (world["marble_in_basket"])
+                comicsWorld.addImage(world["marble_in_basket"] ? "./img/basket_with_marble.svg" : "./img/basket.svg", 250, 64, 64);
+
+
+            for (const color of ["red", "white"])
+                for (const a of ["a", "b"])
+                    if (world[`${color}_hat_${a}`])
+                        comicsWorld.addImage(`./img/${color}hat.png`, 80 + ((a == "b") ? 100 : 0), 30, 50, 32);
+
             if (world["mud_a"])
                 comicsWorld.addImage("./img/mud.png", 85, 30, 50, 32);
             if (world["mud_b"])

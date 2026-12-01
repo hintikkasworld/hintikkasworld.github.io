@@ -48,8 +48,33 @@ w01 : mud_b
       break;
 
 
+    case "sallyandann":
+    case "sally and ann":
+      kripkemodel = parseKripkeModel(`
+S5([s,a])
+w_basket -s-> w_box
+w_basket : marble_in_basket
+w_box : marble_in_box
+-> w_box
+`);
+      break;
 
-      
+    case "twohats":
+    case "two hats":
+      kripkemodel = parseKripkeModel(`
+S5([a,b])
+w_rr -a-> w_wr
+w_rw -a-> w_ww
+w_rr -b-> w_rw
+w_wr -b-> w_ww
+w_rr : red_hat_a, red_hat_b
+w_rw : red_hat_a, white_hat_b
+w_wr : white_hat_a, red_hat_b
+w_ww : white_hat_a, white_hat_b
+-> w_rr
+`);
+      break;
+
     default:
       throw Error("unkown example");
   }
