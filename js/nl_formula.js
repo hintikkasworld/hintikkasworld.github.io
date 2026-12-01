@@ -21,13 +21,13 @@ const BINARY_RULES = [
   },
   {
     name: "IMPLIES",
-    keywords: ["implies"],
+    keywords: ["implies", "->", "=>"],
     rightAssoc: true,
     build: (left, right) => `(${left} -> ${right})`,
   },
   {
     name: "IFF",
-    keywords: ["iff", "if and only if"],
+    keywords: ["iff", "if and only if", "<->", "<=>"],
     rightAssoc: false,
     build: (left, right) => `(${left} <-> ${right})`,
   },
@@ -40,6 +40,17 @@ const BINARY_RULES = [
  *    - build(match, innerFormula) : construit la formule à partir des groupes capturés et de la sous-formule.
  */
 const UNARY_RULES = [
+  // Négation directe en notation formule : "~K_a ..."
+  {
+    pattern: /^~k_([a-z0-9_]+)(?:\s+(.*))?$/,
+    build: ([, agent], phi) => `~K_${agent} ${phi}`,
+  },
+  // Connaissance directe en notation formule : "K_a ..."
+  {
+    pattern: /^k_([a-z0-9_]+)(?:\s+(.*))?$/,
+    build: ([, agent], phi) => `K_${agent} ${phi}`,
+  },
+
   // Negated "knows whether"
   {
     pattern: /^(?:agent\s+)?([a-z0-9_]+)\s+(?:does\s+not|doesn't)\s+know\s+whether(?:\s+(.*))?$/,
@@ -59,16 +70,6 @@ const UNARY_RULES = [
   {
     pattern: /^(?:agent\s+)?([a-z0-9_]+)\s+knows(?:\s+that)?(?:\s+(.*))?$/,
     build: ([, agent], phi) => `K_${agent} ${phi}`,
-  },
-  // Exemple d'extension : Connaissance commune ("everyone knows that...")
-  {
-    pattern: /^(?:everyone|everybody)\s+knows(?:\s+that)?(?:\s+(.*))?$/,
-    build: (_, phi) => `E ${phi}`,
-  },
-  // Exemple d'extension : Croyance ("agent a believes that...")
-  {
-    pattern: /^(?:agent\s+)?([a-z0-9_]+)\s+believes(?:\s+that)?(?:\s+(.*))?$/,
-    build: ([, agent], phi) => `B_${agent} ${phi}`,
   },
   // Négation logique standard ("not ...")
   {
@@ -129,6 +130,7 @@ function matchAtom(phrase, atomMap) {
   if (bestAtom) return bestAtom;
   throw new Error(`Proposition atomique non reconnue : "${phrase}"`);
 }
+
 
 /**
  * @param {string} input
@@ -205,12 +207,23 @@ export function nl2strformula(
       return matchAtom(tok.value, atomMap);
     }
 
-    throw new Error(`Token inattendu : "${tok.value}"`);
+    throw new Error(`Unexpected token: "${tok.value}"`);
   }
 
   const result = parseBinary();
   if (pos < stream.length) {
-    throw new Error(`Token excédentaire : "${stream[pos].value}"`);
+    throw new Error(`Too many tokens: "${stream[pos].value}"`);
   }
   return result;
 }
+
+
+
+
+
+
+
+
+/******/
+console.log(nl2strformula("agent a is muddy"));
+console.log(nl2strformula("mud_a"));
