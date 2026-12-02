@@ -281,7 +281,7 @@ export class ComicsView extends HTMLElement {
         levelDivContent.id = 'level-content' + level;
         levelDivContent.className = 'worldcontainer';
         levelDiv.appendChild(levelDivContent);
-
+        levelDiv.onclick = (e) => e.stopPropagation();
         this.scene.appendChild(levelDiv);
     }
 

@@ -28,6 +28,7 @@ export class ComicsWorld extends HTMLElement {
                 :host { display: inline-block; 
                 background-color: #ffd900;}
                 svg { display: block;  }
+                .agent {cursor: pointer; }
             </style>
             <svg width="320" height="200" viewBox="0 0 320 200" xmlns="${SVG_NS}">
                 <g class="layer"></g>
@@ -50,12 +51,16 @@ export class ComicsWorld extends HTMLElement {
         img.setAttribute("width", "" + width);
         if (height)
             img.setAttribute("height", "" + height);
-        img.onclick = (e) => {
-            for (const a of ["a", "b", "c"])
-                if (src.indexOf(`agent${a}.png`) >= 0)
+
+        for (const a of ["a", "b", "c"])
+            if (src.indexOf(`agent${a}.png`) >= 0) {
+                img.classList.add("agent");
+                img.onclick = (e) => {
                     this.onClickAgent(a);
-            e.stopPropagation();
-        }
+                    e.stopPropagation();
+                }
+            }
+
         this.layer.appendChild(img);
         return img;
     }
