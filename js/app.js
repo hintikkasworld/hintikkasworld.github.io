@@ -54,7 +54,7 @@ function processCommand(raw) {
       case '/help':
         chatElement.log("Commands:", "log-info");
         chatElement.log("  /load muddychildren                   -> Load an example");
-        chatElement.log("   Available examples are: muddychildren, three muddy children, ");
+        chatElement.log("   Available examples are: muddychildren, twohats ");
 
         chatElement.log("  /show                                 -> Show the current Kripke model");
         chatElement.log("  /check <formula>                      -> Check a formula in the pointed world");
