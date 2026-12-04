@@ -139,10 +139,17 @@ class ChatElement extends HTMLElement {
     this.chatLog = this.shadowRoot.getElementById('chat-log');
     this.form = this.shadowRoot.getElementById('input-bar');
     this.cmdInput = /** @type HTMLInputElement */ (this.shadowRoot.getElementById('cmd-input'));
+
+    this.commandsHistory = [];
   }
 
   connectedCallback() {
     this.form.addEventListener('submit', this._handleSubmit);
+    this.cmdInput.addEventListener('keyup',
+      (e) => {
+        if (e.key == 'ArrowUp' && this.commandsHistory.length > 0)
+          this.cmdInput.value = this.commandsHistory[this.commandsHistory.length - 1];
+      })
   }
 
   disconnectedCallback() {
@@ -152,6 +159,7 @@ class ChatElement extends HTMLElement {
   _handleSubmit = (e) => {
     e.preventDefault();
     const text = this.cmdInput.value.trim();
+    this.commandsHistory.push(text);
     if (!text) return;
 
     this.cmdInput.value = '';

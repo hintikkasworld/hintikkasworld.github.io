@@ -6,6 +6,7 @@ import { productUpdate } from './eventmodel.js';
 import { ComicsView } from './ui_comics.js';
 import { ComicsEnvironmentKripkeModel } from './ComicsEnvironment.js';
 import { nl2strformula } from './nl_formula.js';
+import { parseJSON5 } from './json_parser.js';
 
 
 const chatElement = /** @type {ChatElement} */ (document.querySelector("chat-element"));
@@ -55,8 +56,10 @@ function processCommand(raw) {
         chatElement.log("Commands:", "log-info");
         chatElement.log("  /load muddychildren                   -> Load an example");
         chatElement.log("   Available examples are: muddychildren, twohats ");
-
+        chatElement.log("  /loadJSON {...}                   -> Load a custom example");
+        chatElement.log("   {...} is the JSON format for an epistemic model ");
         chatElement.log("  /show                                 -> Show the current Kripke model");
+        chatElement.log("  /showJSON                                 -> Show the JSON of the current Kripke model");
         chatElement.log("  /check <formula>                      -> Check a formula in the pointed world");
         chatElement.log("               Examples of formulas:  mud_a, a knows that b is muddy, not (mud_a and K_b mud_b)");
         chatElement.log("  /announce <formula>                   -> Publicly announce a formula");
@@ -80,14 +83,36 @@ function processCommand(raw) {
 
       case '/load':
         try {
-          load(parts.slice(1).join(' '));
+          const argument = parts.slice(1).join(' ');
+          load(argument);
           logModel();
         }
         catch (e) {
+          console.log(e)
           chatElement.log("Unknown example to load. Type /help to see the list.", "log-err");
         }
         break;
 
+
+      case '/loadJSON':
+        try {
+          const argument = parts.slice(1).join(' ');
+          if (argument.startsWith("{"))
+            setKripkeModel(parseJSON5(argument));
+          else
+            logModel();
+        }
+        catch (e) {
+          console.log(e)
+          chatElement.log("Error in loading the Kripke model", "log-err");
+        }
+        break;
+
+
+      case '/showJSON': {
+        chatElement.log(JSON.stringify(kripkemodel));
+        break;
+      }
 
       case '/check': {
         const wId = kripkemodel.pointedWorld;
