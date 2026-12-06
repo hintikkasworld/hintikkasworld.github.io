@@ -1,10 +1,10 @@
-import { examples, kripkemodel, load, setKripkeModel } from './kripkemodel.js';
+import { examples, kripkemodel, load, setKripkeModel } from './examples.js';
 import { evaluateAST } from './model_checker.js';
 import { parseFormula } from './formula_parser.js';
 import { parseEventModel } from './eventmodel_parser.js';
 import { productUpdate } from './eventmodel.js';
 import { ComicsView } from './ui_comics.js';
-import { ComicsEnvironmentKripkeModel } from './ComicsEnvironment.js';
+import { ComicsEnvironmentKripkeModel, ComicsEnvironmentSymbolicKripkeModel } from './ComicsEnvironment.js';
 import { nl2strformula } from './nl_formula.js';
 import { parseJSON5 } from './json_parser.js';
 
@@ -13,17 +13,30 @@ const chatElement = /** @type {ChatElement} */ (document.querySelector("chat-ele
 
 function logModel() {
   const comics = /** @type {ComicsView} */ (document.createElement('comics-view'));
-  comics.env = new ComicsEnvironmentKripkeModel(kripkemodel);
 
-  const kripkemodelElement = /** @type {KripkeModelElement} */ (document.createElement('kripke-graph'));
-  kripkemodelElement.model = kripkemodel;
+  if (kripkemodel.worlds) {
+    comics.env = new ComicsEnvironmentKripkeModel(kripkemodel);
 
-  const element = document.createElement("div");
-  element.classList.add("log-row");
-  element.appendChild(comics);
-  element.appendChild(kripkemodelElement);
+    const kripkemodelElement = /** @type {KripkeModelElement} */ (document.createElement('kripke-graph'));
+    kripkemodelElement.model = kripkemodel;
 
-  chatElement.log(element);
+    const element = document.createElement("div");
+    element.classList.add("log-row");
+    element.appendChild(comics);
+    element.appendChild(kripkemodelElement);
+    chatElement.log(element);
+
+  }
+  else {
+    comics.env = new ComicsEnvironmentSymbolicKripkeModel(kripkemodel);
+
+    const element = document.createElement("div");
+    element.classList.add("log-row");
+    element.appendChild(comics);
+    chatElement.log(element);
+
+  }
+
 }
 
 

@@ -120,7 +120,69 @@ export class ComicsView extends HTMLElement {
                 if (world[`mud_${a}`])
                     comicsWorld.addImage("./img/mud.png", posAgents[a].x + 35, posAgents[a].y - 10, 50, 32);
 
+            if (this.env.variables.includes("mine_11")) {
+                drawMinesweeper(world);
+            }
 
+            function drawMinesweeper(world, cellSize = 40, offsetX = 150, offsetY = 10) {
+                const size = 4;
+                const total = size * cellSize;
+                const pad = cellSize * 0.15;
+                const bombSize = cellSize - pad * 2;
+                const numberColors = {
+                    1: "#1976d2",
+                    2: "#388e3c",
+                    3: "#d32f2f",
+                    4: "#7b1fa2",
+                    5: "#e65100",
+                    6: "#00838f",
+                    7: "#212121",
+                    8: "#616161",
+                };
+
+                const hasMine = (x, y) => Boolean(world[`mine_${x}${y}`] ?? world[`mine_${x}_${y}`]);
+
+                // Quadrillage de la grille dévoilée
+                for (let i = 0 <= size ? 0 : 1; i <= size; i++) {
+                    const pos = i * cellSize;
+                    comicsWorld.addLine(offsetX, offsetY + pos, offsetX + total, offsetY + pos, "#757575", 2);
+                    comicsWorld.addLine(offsetX + pos, offsetY, offsetX + pos, offsetY + total, "#757575", 2);
+                }
+
+                // Dessin des mines (bomb.png) et du nombre de mines adjacentes
+                for (let y = 0; y < size; y++) {
+                    for (let x = 0; x < size; x++) {
+                        const cx = offsetX + x * cellSize;
+                        const cy = offsetY + y * cellSize;
+
+                        if (hasMine(x, y)) {
+                            comicsWorld.addImage("./img/bomb.svg", cx + pad, cy + pad, bombSize, bombSize);
+                        } else {
+                            let count = 0;
+                            for (let dy = -1; dy <= 1; dy++) {
+                                for (let dx = -1; dx <= 1; dx++) {
+                                    if (dx === 0 && dy === 0) continue;
+                                    const nx = x + dx;
+                                    const ny = y + dy;
+                                    if (nx >= 0 && nx < size && ny >= 0 && ny < size && hasMine(nx, ny)) {
+                                        count++;
+                                    }
+                                }
+                            }
+
+                            if (count > 0) {
+                                const label = comicsWorld.addText(
+                                    "" + count,
+                                    cx + cellSize * 0.36,
+                                    cy + cellSize * 0.66
+                                );
+                                label.setAttribute("fill", numberColors[count] || "#000000");
+                                label.setAttribute("font-weight", "bold");
+                            }
+                        }
+                    }
+                }
+            }
 
             return comicsWorld;
         };
@@ -299,7 +361,7 @@ export class ComicsView extends HTMLElement {
      * @param {number} level
      * @param {ComicsSuccessors} successorSet
      */
-    levelFillWithWorlds(level, successorSet) {
+    async levelFillWithWorlds(level, successorSet) {
         const levelContainer = /** @type {HTMLDivElement} */ (this.scene.querySelector('#level-content' + level));
 
         this.canvasFromWorld[level] = new Map();
@@ -330,8 +392,25 @@ export class ComicsView extends HTMLElement {
             canvasWorld.setOnClickAgent((agent) => this.modifyOpenWorldsClick(level, canvasWorld, u, agent));
         };
 
-        for (const u of successorSet)
-            showSuccessor(u);
+
+        const iteratorSuccessorSet = successorSet[Symbol.asyncIterator]();
+        async function callForNewSuccessors() {
+            for (let i = 0; i < 5; i++) {
+                const step = await iteratorSuccessorSet.next();
+                if (step.done)
+                    return;
+                showSuccessor(step.value);
+            }
+
+        }
+
+        callForNewSuccessors();
+        levelContainer.onscroll = () => {
+            if (levelContainer.scrollTop + levelContainer.clientHeight >= levelContainer.scrollHeight - 2) {
+                callForNewSuccessors();
+            }
+        };
+
     }
 
     /**

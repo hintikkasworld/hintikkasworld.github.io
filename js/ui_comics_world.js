@@ -77,6 +77,19 @@ export class ComicsWorld extends HTMLElement {
         return el;
     }
 
+    addLine(x1 = 0, y1 = 0, x2 = 100, y2 = 100, stroke = "black", strokeWidth = 2) {
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", "" + x1);
+        line.setAttribute("y1", "" + y1);
+        line.setAttribute("x2", "" + x2);
+        line.setAttribute("y2", "" + y2);
+        line.setAttribute("stroke", stroke);
+        line.setAttribute("stroke-width", "" + strokeWidth);
+
+        this.layer.appendChild(line);
+        return line;
+    }
+
     clear() {
         this.layer.replaceChildren();
     }
