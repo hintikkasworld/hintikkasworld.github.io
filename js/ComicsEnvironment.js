@@ -9,13 +9,24 @@ export class ComicsEnvironmentKripkeModel extends ComicsEnvironment {
      */
     constructor(kripkemodel) {
         super();
-        this.kripkemodel = kripkemodel
+        this.kripkemodel = kripkemodel;
+        this._agents = [...new Set(this.kripkemodel.edges.map((e) => e.label))];
+        this._variables = [...new Set(this.kripkemodel.worlds.flatMap((w) => Object.keys(w)))]
     };
 
     getPointedWorld() {
         return this.kripkemodel.worlds.filter((w) => (w.id == this.kripkemodel.pointedWorld))[0];
     };
 
+
+    get agents() {
+        return this._agents;
+    }
+
+
+    get variables() {
+        return this._variables;
+    }
     /**
      * 
      * @param {import("./kripkemodel").World} world 
@@ -23,7 +34,7 @@ export class ComicsEnvironmentKripkeModel extends ComicsEnvironment {
      * @returns {*}
      */
     getSuccessors(world, agent) {
-        const ids = this.kripkemodel.relations.filter((e) => (world.id == e.from) && (e.label == agent)).map((e) => e.to);
+        const ids = this.kripkemodel.edges.filter((e) => (world.id == e.from) && (e.label == agent)).map((e) => e.to);
 
         /**
          * {import("./kripkemodel").World[]}

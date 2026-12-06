@@ -5,7 +5,7 @@
  */
 export function parseKripkeModel(source) {
   const worlds = new Map();
-  const relations = []; // { from, to, agent }
+  const edges = []; // { from, to, agent }
   const constraints = []; // { kind, agents }
   let pointedWorld = null;
 
@@ -25,8 +25,8 @@ export function parseKripkeModel(source) {
   const addEdge = (from, to, label = "default") => {
     ensureWorld(from);
     ensureWorld(to);
-    if (!relations.some((e) => e.from === from && e.to === to && e.label === label)) {
-      relations.push({ from, to, label });
+    if (!edges.some((e) => e.from === from && e.to === to && e.label === label)) {
+      edges.push({ from, to, label });
     }
   };
 
@@ -89,65 +89,65 @@ export function parseKripkeModel(source) {
     "a",
     "b",
     "c",
-    ...relations.map((e) => e.label),
+    ...edges.map((e) => e.label),
   ]);
 
   for (const { kind, agents } of constraints) {
     const targetAgents = agents === "*" ? [...knownAgents] : agents;
     for (const agent of targetAgents) {
-      closeAgentRelations(relations, [...worlds.keys()], agent, kind);
+      closeAgentRelations(edges, [...worlds.keys()], agent, kind);
     }
   }
 
   return {
     pointedWorld,
     worlds: [...worlds.values()],
-    relations,
+    edges,
   };
 }
 
-function closeAgentRelations(relations, worldIds, label, kind) {
+function closeAgentRelations(edges, worldIds, label, kind) {
   const needsRefl = ["T", "B", "S4", "S5"].includes(kind);
   const needsSym = ["B", "S5"].includes(kind);
   const needsTrans = ["K4", "S4", "S5"].includes(kind);
   const needsSerial = kind === "D";
 
   const hasEdge = (from, to) =>
-    relations.some((e) => e.from === from && e.to === to && e.label === label);
+    edges.some((e) => e.from === from && e.to === to && e.label === label);
 
   if (needsRefl) {
     for (const w of worldIds) {
-      if (!hasEdge(w, w)) relations.push({ from: w, to: w, label });
+      if (!hasEdge(w, w)) edges.push({ from: w, to: w, label });
     }
   }
 
   if (needsSerial) {
     for (const w of worldIds) {
-      const hasOutgoing = relations.some((e) => e.from === w && e.label === label);
-      if (!hasOutgoing) relations.push({ from: w, to: w, label });
+      const hasOutgoing = edges.some((e) => e.from === w && e.label === label);
+      if (!hasOutgoing) edges.push({ from: w, to: w, label });
     }
   }
 
   let added = true;
   while (added) {
     added = false;
-    const agentEdges = relations.filter((e) => e.label === label);
+    const agentEdges = edges.filter((e) => e.label === label);
 
     if (needsSym) {
       for (const { from, to } of agentEdges) {
         if (!hasEdge(to, from)) {
-          relations.push({ from: to, to: from, label });
+          edges.push({ from: to, to: from, label });
           added = true;
         }
       }
     }
 
     if (needsTrans) {
-      const currentEdges = relations.filter((e) => e.label === label);
+      const currentEdges = edges.filter((e) => e.label === label);
       for (const { from: u, to: v } of currentEdges) {
         for (const { from: v2, to: t } of currentEdges) {
           if (v === v2 && !hasEdge(u, t)) {
-            relations.push({ from: u, to: t, label });
+            edges.push({ from: u, to: t, label });
             added = true;
           }
         }
@@ -155,21 +155,3 @@ function closeAgentRelations(relations, worldIds, label, kind) {
     }
   }
 }
-
-/**
-const model = parseKripkeModel(`
-S5([a, b])
--> w0
-
-w0 : p, q
-w1 : p
-w2 :
-
-w0 -a-> w1
-w1 -a-> w2
-w0 -b-> w1
-w1 -c-> w2
-`);
-
-console.log(model);
- */

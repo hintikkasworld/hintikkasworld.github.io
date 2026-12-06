@@ -91,28 +91,36 @@ export class ComicsView extends HTMLElement {
 
         /**
          * 
-         * @param {import('./kripkemodel').World} world 
+         * @param {import('./kripkemodel.js').World} world 
          * @returns {ComicsWorld} 
          */
         this.createComicsWorld = (world) => {
             const comicsWorld = /** @type {ComicsWorld} */ (document.createElement("comics-world"));
 
-            comicsWorld.addImage("./img/agenta.png", 50, 40, 120);
-            comicsWorld.addImage("./img/agentb.png", 150, 40, 90);
+            const posAgents = {
+                "a": { x: 0, y: 40 },
+                "b": { x: 100, y: 40 },
+                "c": { x: 200, y: 40 },
+                "d": { x: 300, y: 40 },
+            }
 
-            if (world["marble_in_basket"])
+            for (const a of this.env.agents)
+                comicsWorld.addImage(`./img/agent${a}.png`, posAgents[a].x, posAgents[a].y, 120);
+
+            if (this.env.variables.includes("marble_in_basket"))
                 comicsWorld.addImage(world["marble_in_basket"] ? "./img/basket_with_marble.svg" : "./img/basket.svg", 250, 64, 64);
 
 
             for (const color of ["red", "white"])
-                for (const a of ["a", "b"])
+                for (const a of this.env.agents)
                     if (world[`${color}_hat_${a}`])
-                        comicsWorld.addImage(`./img/${color}hat.png`, 80 + ((a == "b") ? 100 : 0), 30, 50, 32);
+                        comicsWorld.addImage(`./img/${color}hat.png`, posAgents[a].x + 30, posAgents[a].y - 10, 50, 32);
 
-            if (world["mud_a"])
-                comicsWorld.addImage("./img/mud.png", 85, 30, 50, 32);
-            if (world["mud_b"])
-                comicsWorld.addImage("./img/mud.png", 170, 30, 50, 32);
+            for (const a of this.env.agents)
+                if (world[`mud_${a}`])
+                    comicsWorld.addImage("./img/mud.png", posAgents[a].x + 35, posAgents[a].y - 10, 50, 32);
+
+
 
             return comicsWorld;
         };

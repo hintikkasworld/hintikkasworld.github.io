@@ -4,7 +4,7 @@ import { evaluateAST } from "./model_checker.js";
 /**
  * @typedef { {id: string, pre: string, post: {atom: string, value: string}[]} } PossibleEvent
  * @typedef { {from: string, to: string, label: string} } Edge
- * @typedef { {pointedEvent: string, events: PossibleEvent[], relations: Edge[]} } EventModel
+ * @typedef { {pointedEvent: string, events: PossibleEvent[], edges: Edge[]} } EventModel
  */
 
 
@@ -48,8 +48,8 @@ export function productUpdate(M, E, options = {}) {
   }
 
   // 2. Produit des relations d'accessibilité par agent
-  const kripkeEdges = M.relations ?? [];
-  const eventEdges = E.relations ?? [];
+  const kripkeEdges = M.edges ?? [];
+  const eventEdges = E.edges ?? [];
   const productRelations = [];
   const seenEdges = new Set();
 
@@ -89,6 +89,6 @@ export function productUpdate(M, E, options = {}) {
   return {
     pointedWorld,
     worlds: productWorlds,
-    relations: productRelations,
+    edges: productRelations,
   };
 }

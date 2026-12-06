@@ -11,13 +11,13 @@ const BINARY_RULES = [
     name: "AND",
     keywords: ["and"],
     rightAssoc: false,
-    build: (left, right) => `(${left} ^ ${right})`,
+    build: (left, right) => `(${left} and ${right})`,
   },
   {
     name: "OR",
     keywords: ["or"],
     rightAssoc: false,
-    build: (left, right) => `(${left} v ${right})`,
+    build: (left, right) => `(${left} or ${right})`,
   },
   {
     name: "IMPLIES",
@@ -54,17 +54,17 @@ const UNARY_RULES = [
   // Negated "knows whether"
   {
     pattern: /^(?:agent\s+)?([a-z0-9_]+)\s+(?:does\s+not|doesn't)\s+know\s+whether(?:\s+(.*))?$/,
-    build: ([, agent], phi) => `~(K_${agent} ${phi} v K_${agent} ~${phi})`,
+    build: ([, agent], phi) => `not(K_${agent} ${phi} or K_${agent} not ${phi})`,
   },
   // Positive "knows whether"
   {
     pattern: /^(?:agent\s+)?([a-z0-9_]+)\s+knows\s+whether(?:\s+(.*))?$/,
-    build: ([, agent], phi) => `(K_${agent} ${phi} v K_${agent} ~${phi})`,
+    build: ([, agent], phi) => `(K_${agent} ${phi} or K_${agent} not ${phi})`,
   },
   // Negated "knows"
   {
     pattern: /^(?:agent\s+)?([a-z0-9_]+)\s+(?:does\s+not|doesn't)\s+know(?:\s+that)?(?:\s+(.*))?$/,
-    build: ([, agent], phi) => `~K_${agent} ${phi}`,
+    build: ([, agent], phi) => `not K_${agent} ${phi}`,
   },
   // Positive "knows"
   {
@@ -74,12 +74,12 @@ const UNARY_RULES = [
   // Négation logique standard ("not ...")
   {
     pattern: /^not(?:\s+(.*))?$/,
-    build: (_, phi) => `~${phi}`,
+    build: (_, phi) => `not ${phi}`,
   },
   // Négation logique standard ("not ...")
   {
     pattern: /^~(?:\s+(.*))?$/,
-    build: (_, phi) => `~${phi}`,
+    build: (_, phi) => `not ${phi}`,
   },
 ];
 

@@ -3,7 +3,7 @@ import { parseKripkeModel } from "./kripkemodel_parser.js";
 /**
  * @typedef {{ id: string } & Record<string, boolean | number | string>} World
  * @typedef { {from: string, to: string, label: string} } Edge
- * @typedef { {pointedWorld: string, worlds: World[], relations: Edge[]} } KripkeModel
+ * @typedef { {pointedWorld: string, worlds: World[], edges: Edge[]} } KripkeModel
  */
 
 
@@ -17,7 +17,7 @@ export let kripkemodel = {
     { id: "w1", p: true, q: true },
     { id: "w2", p: false, q: true }
   ],
-  relations: [
+  edges: [
     { from: "w0", to: "w1", label: "a" },
     { from: "w0", to: "w2", label: "b" },
     { from: "w1", to: "w1", label: "c" }
@@ -30,11 +30,15 @@ export function setKripkeModel(newmodel) {
 }
 
 
-export function load(name) {
-  switch (name) {
-    case "muddychildren":
-    case "muddy children":
-      kripkemodel = parseKripkeModel(`
+export const examples = {
+  "marble in basket":
+    `S5([a,b])
+  w0 -a-> w1
+  w1 : marble_in_basket,
+  -> w1
+  `,
+
+  "two muddy children": `
 S5([a,b])
 w00 -a-> w10
 w01 -a-> w11
@@ -44,24 +48,34 @@ w10 : mud_a
 w11 : mud_a, mud_b
 w01 : mud_b
 -> w11
-`);
-      break;
+`,
+
+  "three muddy children": `
+S5([a,b,c])
+w000 -a-> w100
+w001 -a-> w101
+w010 -a-> w110
+w011 -a-> w111
+w000 -b-> w010
+w001 -b-> w011
+w100 -b-> w110
+w101 -b-> w111
+w000 -c-> w001
+w010 -c-> w011
+w100 -c-> w101
+w110 -c-> w111
+w100 : mud_a
+w010 : mud_b
+w001 : mud_c
+w110 : mud_a, mud_b
+w101 : mud_a, mud_c
+w011 : mud_b, mud_c
+w111 : mud_a, mud_b, mud_c
+-> w111
+`,
 
 
-    case "sallyandann":
-    case "sally and ann":
-      kripkemodel = parseKripkeModel(`
-S5([s,a])
-w_basket -s-> w_box
-w_basket : marble_in_basket
-w_box : marble_in_box
--> w_box
-`);
-      break;
-
-    case "twohats":
-    case "two hats":
-      kripkemodel = parseKripkeModel(`
+  "two hats": `
 S5([a,b])
 w_rr -a-> w_wr
 w_rw -a-> w_ww
@@ -72,13 +86,50 @@ w_rw : red_hat_a, white_hat_b
 w_wr : white_hat_a, red_hat_b
 w_ww : white_hat_a, white_hat_b
 -> w_rr
-`);
-      break;
+`,
 
-    default:
-      throw Error("unkown example");
+  "three wise men": `
+S5([a,b,c])
+w000 -a-> w100
+w001 -a-> w101
+w010 -a-> w110
+w011 -a-> w111
+w000 -b-> w010
+w001 -b-> w011
+w100 -b-> w110
+w101 -b-> w111
+w000 -c-> w001
+w010 -c-> w011
+w100 -c-> w101
+w110 -c-> w111
+w000 : white_hat_a, white_hat_b, white_hat_c
+w001 : white_hat_a, white_hat_b, red_hat_c
+w010 : white_hat_a, red_hat_b, white_hat_c
+w011 : white_hat_a, red_hat_b, red_hat_c
+w100 : red_hat_a, white_hat_b, white_hat_c
+w101 : red_hat_a, white_hat_b, red_hat_c
+w110 : red_hat_a, red_hat_b, white_hat_c
+w111 : red_hat_a, red_hat_b, red_hat_c
+-> w111
+`,
+};
+
+const ALIASES = {
+  muddychildren: "two muddy children",
+  "muddy children": "two muddy children",
+  twohats: "two hats",
+};
+
+export function load(name) {
+  const key = ALIASES[name] ?? name;
+  const spec = examples[key];
+
+  if (!spec) {
+    throw new Error("unkown example");
   }
 
+  kripkemodel = parseKripkeModel(spec);
+  return kripkemodel;
 }
 
 

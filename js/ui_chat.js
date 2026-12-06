@@ -99,7 +99,14 @@ class ChatElement extends HTMLElement {
           flex-direction: row;
         }
 
-        
+        button {
+    background-color: blueviolet;
+    color: white;
+    padding: 8px;
+    border-radius: 8px;
+    margin: 4px;
+    cursor: pointer;
+}
 
       .log-row comics-view {
          width: 100%;

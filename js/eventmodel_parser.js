@@ -125,7 +125,7 @@ export function parseEventModel(source) {
   return {
     pointedEvent,
     events: [...events.values()],
-    relations,
+    edges: relations,
   };
 }
 

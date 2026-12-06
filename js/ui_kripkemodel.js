@@ -7,7 +7,7 @@ class KripkeModelElement extends HTMLElement {
         this.attachShadow({ mode: 'open' });
 
         /**  @type {import("./kripkemodel").KripkeModel} */
-        this._model = { pointedWorld: "w0", worlds: [], relations: [] };
+        this._model = { pointedWorld: "w0", worlds: [], edges: [] };
         this.pos = {};
         this.draggedWorld = null;
         this.animationFrameId = null;
@@ -255,7 +255,7 @@ class KripkeModelElement extends HTMLElement {
             }
         });
 
-        this._model.relations?.forEach((edge) => {
+        this._model.edges?.forEach((edge) => {
             const w1 = this._model.worlds.find((w) => w.id === edge.from);
             const w2 = this._model.worlds.find((w) => w.id === edge.to);
             if (!w1 || !w2) return;
@@ -281,7 +281,7 @@ class KripkeModelElement extends HTMLElement {
             this.ctx.textAlign = 'center';
             this.ctx.fillText(w.id, p.x, p.y - 4);
 
-            this.ctx.fillStyle = '#a3e635';
+            this.ctx.fillStyle = '#5a801e';
             this.ctx.font = '12px monospace';
 
             const txtVal = Object.entries(w).filter(([key]) => key !== "id")
@@ -290,12 +290,9 @@ class KripkeModelElement extends HTMLElement {
                     return `${key} = ${val}`;
                 })
                 .join(", ");
-            this.ctx.fillText(txtVal, p.x, p.y + 14);
+            this.ctx.fillText(txtVal, p.x, p.y+36);
         });
 
-
-
-        //   this.canvas.style.height = Math.max(...Object.values(this.pos).map(p => p.y)) + "px";
 
     }
 
@@ -383,7 +380,7 @@ class KripkeModelElement extends HTMLElement {
         }
 
         // 3. Attraction le long des relations (Ressorts)
-        (this._model.relations || []).forEach((edge) => {
+        (this._model.edges || []).forEach((edge) => {
             if (edge.from === edge.to) return; // Ignorer les boucles réflexives
             const p1 = this.pos[edge.from];
             const p2 = this.pos[edge.to];

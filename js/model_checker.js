@@ -27,11 +27,11 @@ export function evaluateAST(ast, worldId, model) {
     case 'IMP':
       return !evaluateAST(ast.left, worldId, model) || evaluateAST(ast.right, worldId, model);
     case 'BOX': {
-      const accessible = model.relations.filter(edge => (edge.from === worldId) && edge.label == ast.agent).map(e => e.to);
+      const accessible = model.edges.filter(edge => (edge.from === worldId) && edge.label == ast.agent).map(e => e.to);
       return accessible.every(targetId => evaluateAST(ast.expr, targetId, model));
     }
     case 'DIA': {
-      const accessible = model.relations.filter(edge => (edge.from === worldId) && edge.label == ast.agent).map(r => r.to);
+      const accessible = model.edges.filter(edge => (edge.from === worldId) && edge.label == ast.agent).map(r => r.to);
       return accessible.some(targetId => evaluateAST(ast.expr, targetId, model));
     }
   }

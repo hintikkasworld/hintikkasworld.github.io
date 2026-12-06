@@ -4,7 +4,9 @@ export const atomsToNaturalLanguage = {
     "not mud_a": ["agent a is not muddy", "a is not muddy"],
     "not mud_b": ["agent b is not muddy", "b is not muddy"],
     "p": ["p"],
-    "q": ["q"]
+    "q": ["q"],
+    "marble_in_basket": ["the marble is in the basket", "marble is in the basket", "marble is in basket", "marble in basket"],
+    "not marble_in_basket": ["the marble is not in the basket", "marble is not in the basket", "marble is not in basket", "marble not in basket"],    
 }
 
 for (const color of ["red", "white"])
